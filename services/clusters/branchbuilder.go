@@ -489,6 +489,18 @@ func (b *BranchBuilder) WithDefaultNodeSelector(nodeSelector map[string]string) 
 	return b
 }
 
+// WithSchedulerName sets the scheduler of the cluster pods. A Branch that
+// uses a pool cluster keeps the scheduler of that cluster, because a
+// different scheduler name would restart the cluster when the Branch adopts
+// it. ClusterPools set their own scheduler name.
+func (b *BranchBuilder) WithSchedulerName(name string) *BranchBuilder {
+	if name == "" || b.branch.HasWakeupPoolAnnotation() {
+		return b
+	}
+	b.branch.Spec.ClusterSpec.SchedulerName = &name
+	return b
+}
+
 // WithPooler enables a PgBouncer connection pooler for the branch.
 func (b *BranchBuilder) WithPooler(enabled bool) *BranchBuilder {
 	if enabled {

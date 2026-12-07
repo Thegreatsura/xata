@@ -32,6 +32,10 @@ type ClusterSpecApplyConfiguration struct {
 	Hibernation *apiv1alpha1.HibernationMode `json:"hibernation,omitempty"`
 	// Affinity defines scheduling constraints for the cluster pods
 	Affinity *AffinitySpecApplyConfiguration `json:"affinity,omitempty"`
+	// SchedulerName is the Kubernetes scheduler that places the cluster
+	// pods. If not set, the default scheduler places them. A change to
+	// this value restarts every instance of the cluster.
+	SchedulerName *string `json:"schedulerName,omitempty"`
 	// SmartShutdownTimeout is the time in seconds reserved for the smart
 	// shutdown of Postgres to complete. If not set, the CNPG default (180s)
 	// is used.
@@ -113,6 +117,14 @@ func (b *ClusterSpecApplyConfiguration) WithHibernation(value apiv1alpha1.Hibern
 // If called multiple times, the Affinity field is set to the value of the last call.
 func (b *ClusterSpecApplyConfiguration) WithAffinity(value *AffinitySpecApplyConfiguration) *ClusterSpecApplyConfiguration {
 	b.Affinity = value
+	return b
+}
+
+// WithSchedulerName sets the SchedulerName field in the declarative configuration to the given value
+// and returns the receiver, so that objects can be built by chaining "With" function invocations.
+// If called multiple times, the SchedulerName field is set to the value of the last call.
+func (b *ClusterSpecApplyConfiguration) WithSchedulerName(value string) *ClusterSpecApplyConfiguration {
+	b.SchedulerName = &value
 	return b
 }
 

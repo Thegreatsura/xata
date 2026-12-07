@@ -204,6 +204,11 @@ func (in *ClusterSpec) DeepCopyInto(out *ClusterSpec) {
 		*out = new(AffinitySpec)
 		(*in).DeepCopyInto(*out)
 	}
+	if in.SchedulerName != nil {
+		in, out := &in.SchedulerName, &out.SchedulerName
+		*out = new(string)
+		**out = **in
+	}
 	if in.SmartShutdownTimeout != nil {
 		in, out := &in.SmartShutdownTimeout, &out.SmartShutdownTimeout
 		*out = new(int32)

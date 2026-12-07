@@ -190,6 +190,12 @@ type ClusterSpec struct {
 	// +optional
 	Affinity *AffinitySpec `json:"affinity,omitempty"`
 
+	// SchedulerName is the Kubernetes scheduler that places the cluster
+	// pods. If not set, the default scheduler places them. A change to
+	// this value restarts every instance of the cluster.
+	// +optional
+	SchedulerName *string `json:"schedulerName,omitempty"`
+
 	// SmartShutdownTimeout is the time in seconds reserved for the smart
 	// shutdown of Postgres to complete. If not set, the CNPG default (180s)
 	// is used.

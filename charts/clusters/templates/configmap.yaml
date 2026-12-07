@@ -19,6 +19,9 @@ data:
   {{- if .Values.config.clusters.volumeSnapshotClass }}
   XATA_CLUSTERS_VOLUME_SNAPSHOT_CLASS: {{ .Values.config.clusters.volumeSnapshotClass | quote }}
   {{- end }}
+  {{- if .Values.config.clusters.schedulerName }}
+  XATA_CLUSTERS_SCHEDULER_NAME: {{ .Values.config.clusters.schedulerName | quote }}
+  {{- end }}
   {{- if .Values.config.observability.victoriaMetricsURL }}
   VICTORIAMETRICS_URL: {{ .Values.config.observability.victoriaMetricsURL | quote }}
   {{- end }}

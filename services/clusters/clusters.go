@@ -325,7 +325,9 @@ func (c *ClustersService) CreatePostgresCluster(ctx context.Context, req *cluste
 		}
 	}
 
-	branch := branchBuilder.Build()
+	branch := branchBuilder.
+		WithSchedulerName(c.config.ClustersSchedulerName).
+		Build()
 
 	// Provision the <branchID>-app secret holding the login role credentials
 	// before the Branch so that credentials for the branch are always available

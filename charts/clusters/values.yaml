@@ -36,6 +36,7 @@ config:
     storageClass: ""
     nodeSelector: ""
     volumeSnapshotClass: ""
+    schedulerName: ""
     cloudProvider: aws
     useStorageQoSClasses: false
     pgbackrest:

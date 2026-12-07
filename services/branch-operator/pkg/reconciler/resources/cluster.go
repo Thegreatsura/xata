@@ -277,6 +277,10 @@ func ClusterSpec(
 		WithSmartShutdownTimeout(smartShutdownTimeout(cfg.SmartShutdownTimeout)).
 		WithServiceAccountTemplate(serviceAccountTemplate(cfg))
 
+	if cfg.SchedulerName != nil {
+		spec = spec.WithSchedulerName(*cfg.SchedulerName)
+	}
+
 	switch {
 	case cfg.PgBackRestWebIdentityRoleARN != "":
 		volume, env := pgbackrest.WebIdentity(clusterName, cfg.PgBackRestWebIdentityRoleARN)

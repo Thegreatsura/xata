@@ -243,3 +243,38 @@ func TestWithPgBackRestRestoreSource(t *testing.T) {
 		})
 	}
 }
+
+func TestWithSchedulerName(t *testing.T) {
+	t.Parallel()
+
+	testcases := map[string]struct {
+		name        string
+		annotations map[string]string
+		want        *string
+	}{
+		"new cluster gets the scheduler": {
+			name: "binpack-scheduler",
+			want: new("binpack-scheduler"),
+		},
+		"empty name keeps the default scheduler": {},
+		"pool cluster keeps the scheduler of the pool": {
+			name:        "binpack-scheduler",
+			annotations: map[string]string{v1alpha1.WakeupPoolAnnotation: "pool"},
+		},
+	}
+
+	for name, tc := range testcases {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			b := &BranchBuilder{branch: &v1alpha1.Branch{
+				Name:        "branch-id",
+				Annotations: tc.annotations,
+			}}
+
+			got := b.WithSchedulerName(tc.name).Build().Spec.ClusterSpec.SchedulerName
+
+			require.Equal(t, tc.want, got)
+		})
+	}
+}

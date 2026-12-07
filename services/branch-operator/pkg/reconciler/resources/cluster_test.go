@@ -956,6 +956,15 @@ func TestClusterSpec(t *testing.T) {
 				WithPlugins(scaleToZeroPlugin()).
 				WithSmartShutdownTimeout(300),
 		},
+		{
+			name: "scheduler name set",
+			cfgModifier: func(cfg *resources.ClusterConfig) {
+				cfg.SchedulerName = new("binpack-scheduler")
+			},
+			expected: baseExpectedSpec().
+				WithPlugins(scaleToZeroPlugin()).
+				WithSchedulerName("binpack-scheduler"),
+		},
 	}
 
 	for _, tc := range testCases {
