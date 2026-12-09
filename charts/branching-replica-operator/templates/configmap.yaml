@@ -9,3 +9,12 @@ data:
   XATA_BRANCHING_REPLICAS_NAMESPACE: {{ .Values.config.replicasNamespace | quote }}
   XATA_IMAGE_SECRETS: {{ .Values.config.imageSecrets | quote }}
   XATA_CLUSTERS_TOLERATIONS: {{ .Values.config.clustersTolerations | quote }}
+  {{- with .Values.config.eksClusterName }}
+  XATA_BRANCHING_REPLICAS_EKS_CLUSTER_NAME: {{ . | quote }}
+  {{- end }}
+  {{- with .Values.config.podIdentityRoleARN }}
+  XATA_BRANCHING_REPLICAS_POD_IDENTITY_ROLE_ARN: {{ . | quote }}
+  {{- end }}
+  {{- with .Values.config.podIdentityTargetRoleARN }}
+  XATA_BRANCHING_REPLICAS_POD_IDENTITY_TARGET_ROLE_ARN: {{ . | quote }}
+  {{- end }}

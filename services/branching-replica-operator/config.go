@@ -1,9 +1,32 @@
 package branchingreplicaoperator
 
-import "xata/internal/envcfg"
+import (
+	"errors"
+	"slices"
+
+	"xata/internal/envcfg"
+)
 
 type Config struct {
 	ReplicasNamespace string                     `env:"XATA_BRANCHING_REPLICAS_NAMESPACE" env-default:"xata-branching-replicas" env-description:"namespace the operator watches for BranchingReplica resources and creates managed resources in"`
 	Tolerations       envcfg.TolerationListField `env:"XATA_CLUSTERS_TOLERATIONS" env-default:"xata.io/workload=dataplane:NoSchedule" env-description:"tolerations for cluster pods in the format key=value:effect"`
 	ImagePullSecrets  []string                   `env:"XATA_IMAGE_SECRETS" env-default:"ghcr-secret" env-description:"image pull secrets for private PostgreSQL images"`
+
+	EKSClusterName           string `env:"XATA_BRANCHING_REPLICAS_EKS_CLUSTER_NAME" env-description:"name of the EKS cluster the operator runs in; set with both pod identity role ARNs to give each replica an EKS Pod Identity association"`
+	PodIdentityRoleARN       string `env:"XATA_BRANCHING_REPLICAS_POD_IDENTITY_ROLE_ARN" env-description:"IAM role in the cluster's account that EKS Pod Identity assumes first for replica pods"`
+	PodIdentityTargetRoleARN string `env:"XATA_BRANCHING_REPLICAS_POD_IDENTITY_TARGET_ROLE_ARN" env-description:"IAM role in the account that owns the archive buckets, whose credentials replica pods receive"`
+}
+
+// validate checks that the pod identity settings are all set or all unset
+func (c Config) validate() error {
+	settings := []string{c.EKSClusterName, c.PodIdentityRoleARN, c.PodIdentityTargetRoleARN}
+
+	anyUnset := slices.Contains(settings, "")
+	anySet := slices.ContainsFunc(settings, func(s string) bool { return s != "" })
+
+	if anySet && anyUnset {
+		return errors.New("pod identity: EKS cluster name, role ARN and target role ARN must be set together")
+	}
+
+	return nil
 }

@@ -2,6 +2,7 @@ package branchingreplicaoperator
 
 import (
 	"context"
+	"fmt"
 
 	"github.com/go-logr/zerologr"
 	walgv1beta1 "github.com/wal-g/cnpg-plugin-wal-g/api/v1beta1"
@@ -36,7 +37,15 @@ func (s *BranchingReplicaOperatorService) Name() string {
 }
 
 func (s *BranchingReplicaOperatorService) ReadConfig(ctx context.Context) error {
-	return envcfg.Read(&s.config)
+	if err := envcfg.Read(&s.config); err != nil {
+		return err
+	}
+
+	if err := s.config.validate(); err != nil {
+		return fmt.Errorf("validate config: %w", err)
+	}
+
+	return nil
 }
 
 func (s *BranchingReplicaOperatorService) Init(ctx context.Context) error {

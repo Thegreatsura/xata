@@ -11,6 +11,11 @@ config:
   imageSecrets: ghcr-secret
   clustersTolerations: "xata.io/workload=dataplane:NoSchedule,kubernetes.io/arch=arm64:NoSchedule"
 
+  # EKS Pod Identity values. Set all three, or none.
+  eksClusterName: ""
+  podIdentityRoleARN: ""
+  podIdentityTargetRoleARN: ""
+
 resources:
   limits:
     cpu: 200m
