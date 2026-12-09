@@ -4,6 +4,7 @@ import (
 	"context"
 
 	walgv1beta1 "github.com/wal-g/cnpg-plugin-wal-g/api/v1beta1"
+	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"sigs.k8s.io/controller-runtime/pkg/controller/controllerutil"
 
 	"xata/services/branching-replica-operator/api/v1alpha1"
@@ -28,10 +29,7 @@ func (r *BranchingReplicaReconciler) reconcileBackupConfig(
 		}
 
 		// Ensure labels are set on the BackupConfig
-		if backupConfig.Labels == nil {
-			backupConfig.Labels = map[string]string{}
-		}
-		backupConfig.Labels[resources.BranchingReplicaLabel] = replica.Name
+		metav1.SetMetaDataLabel(&backupConfig.ObjectMeta, resources.BranchingReplicaLabel, replica.Name)
 
 		// Set the spec for the BackupConfig
 		backupConfig.Spec = resources.BackupConfigSpec(replica)

@@ -4,6 +4,8 @@ import (
 	"testing"
 
 	"github.com/stretchr/testify/require"
+
+	"xata/services/branching-replica-operator/pkg/reconciler/resources"
 )
 
 func TestConfigValidate(t *testing.T) {
@@ -42,6 +44,38 @@ func TestConfigValidate(t *testing.T) {
 				return
 			}
 			require.NoError(t, err)
+		})
+	}
+}
+
+func TestConfigPodIdentity(t *testing.T) {
+	tests := map[string]struct {
+		config Config
+		want   *resources.PodIdentityConfig
+	}{
+		"not configured": {
+			config: Config{},
+			want:   nil,
+		},
+		"configured": {
+			config: Config{
+				EKSClusterName:           "cell-1",
+				PodIdentityRoleARN:       "arn:aws:iam::111111111111:role/replicas",
+				PodIdentityTargetRoleARN: "arn:aws:iam::222222222222:role/archive-reader",
+			},
+			want: &resources.PodIdentityConfig{
+				ClusterName:   "cell-1",
+				RoleARN:       "arn:aws:iam::111111111111:role/replicas",
+				TargetRoleARN: "arn:aws:iam::222222222222:role/archive-reader",
+			},
+		},
+	}
+
+	for name, tt := range tests {
+		t.Run(name, func(t *testing.T) {
+			got := tt.config.podIdentity()
+
+			require.Equal(t, tt.want, got)
 		})
 	}
 }

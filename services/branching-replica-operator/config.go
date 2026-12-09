@@ -5,6 +5,7 @@ import (
 	"slices"
 
 	"xata/internal/envcfg"
+	"xata/services/branching-replica-operator/pkg/reconciler/resources"
 )
 
 type Config struct {
@@ -29,4 +30,18 @@ func (c Config) validate() error {
 	}
 
 	return nil
+}
+
+// podIdentity returns the pod identity settings for the reconciler, or nil if
+// pod identity is not configured
+func (c Config) podIdentity() *resources.PodIdentityConfig {
+	if c.EKSClusterName == "" {
+		return nil
+	}
+
+	return &resources.PodIdentityConfig{
+		ClusterName:   c.EKSClusterName,
+		RoleARN:       c.PodIdentityRoleARN,
+		TargetRoleARN: c.PodIdentityTargetRoleARN,
+	}
 }

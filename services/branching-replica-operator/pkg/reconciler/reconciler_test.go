@@ -4,6 +4,7 @@ import (
 	"context"
 	"testing"
 
+	eksv1alpha1 "github.com/aws-controllers-k8s/eks-controller/apis/v1alpha1"
 	"github.com/stretchr/testify/require"
 	walgv1beta1 "github.com/wal-g/cnpg-plugin-wal-g/api/v1beta1"
 	apiv1 "github.com/xataio/xata-cnpg/api/v1"
@@ -63,6 +64,35 @@ func TestResourceCreation(t *testing.T) {
 			require.Equal(t,
 				[]apiv1.LocalObjectReference{{Name: testImagePullSecret}},
 				cluster.Spec.ImagePullSecrets)
+		})
+	})
+
+	t.Run("pod identity association is created for a branching replica", func(t *testing.T) {
+		t.Parallel()
+		ctx := context.Background()
+
+		withBranchingReplica(ctx, t, baseReplicaSpec(), func(t *testing.T, replica *v1alpha1.BranchingReplica) {
+			// Expect the PodIdentityAssociation to be created with the name of the
+			// BranchingReplica
+			var association eksv1alpha1.PodIdentityAssociation
+			envtestutil.RequireEventuallyNoErr(t, func() error {
+				return getK8SObject(ctx, replica.Name, &association)
+			})
+
+			// Expect the PodIdentityAssociation to be owned by the
+			// BranchingReplica
+			requireControlledBy(t, &association, replica)
+			require.Equal(t, replica.Name, association.Labels["xata.io/branching-replica"])
+
+			// Expect the association to be for the ServiceAccount of the
+			// Cluster, with the reconciler's EKS cluster and roles
+			require.Equal(t, eksv1alpha1.PodIdentityAssociationSpec{
+				ClusterName:    new(testPodIdentity.ClusterName),
+				Namespace:      new(TestNamespace),
+				ServiceAccount: new(replica.Name),
+				RoleARN:        new(testPodIdentity.RoleARN),
+				TargetRoleARN:  new(testPodIdentity.TargetRoleARN),
+			}, association.Spec)
 		})
 	})
 }
@@ -125,6 +155,31 @@ func TestResourceUpdates(t *testing.T) {
 				return err == nil &&
 					backupConfig.Spec.DownloadConcurrency != nil &&
 					*backupConfig.Spec.DownloadConcurrency == 4
+			})
+		})
+	})
+
+	t.Run("changes to the pod identity association are reverted", func(t *testing.T) {
+		t.Parallel()
+		ctx := context.Background()
+
+		withBranchingReplica(ctx, t, baseReplicaSpec(), func(t *testing.T, replica *v1alpha1.BranchingReplica) {
+			// Expect the PodIdentityAssociation to be created
+			var association eksv1alpha1.PodIdentityAssociation
+			envtestutil.RequireEventuallyNoErr(t, func() error {
+				return getK8SObject(ctx, replica.Name, &association)
+			})
+
+			// Change the role on the PodIdentityAssociation
+			err := envtestutil.RetryOnConflict(ctx, k8sClient, &association, func(a *eksv1alpha1.PodIdentityAssociation) {
+				a.Spec.RoleARN = new("arn:aws:iam::111111111111:role/other")
+			})
+			require.NoError(t, err)
+
+			// Expect the role to be set back to the reconciler's role
+			envtestutil.RequireEventuallyTrue(t, func() bool {
+				err := getK8SObject(ctx, replica.Name, &association)
+				return err == nil && association.Spec.RoleARN != nil && *association.Spec.RoleARN == testPodIdentity.RoleARN
 			})
 		})
 	})

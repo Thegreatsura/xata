@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 
+	eksv1alpha1 "github.com/aws-controllers-k8s/eks-controller/apis/v1alpha1"
 	"github.com/go-logr/zerologr"
 	walgv1beta1 "github.com/wal-g/cnpg-plugin-wal-g/api/v1beta1"
 	apiv1 "github.com/xataio/xata-cnpg/api/v1"
@@ -64,6 +65,9 @@ func (s *BranchingReplicaOperatorService) Init(ctx context.Context) error {
 	if err := walgv1beta1.AddToScheme(scheme); err != nil {
 		return err
 	}
+	if err := eksv1alpha1.AddToScheme(scheme); err != nil {
+		return err
+	}
 
 	mgr, err := ctrl.NewManager(config, ctrl.Options{
 		Scheme: scheme,
@@ -81,6 +85,7 @@ func (s *BranchingReplicaOperatorService) Init(ctx context.Context) error {
 		Client:           mgr.GetClient(),
 		Tolerations:      s.config.Tolerations.Value,
 		ImagePullSecrets: s.config.ImagePullSecrets,
+		PodIdentity:      s.config.podIdentity(),
 	}
 	if err := r.SetupWithManager(mgr); err != nil {
 		return err

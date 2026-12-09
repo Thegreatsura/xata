@@ -5,6 +5,7 @@ import (
 	"os"
 	"testing"
 
+	eksv1alpha1 "github.com/aws-controllers-k8s/eks-controller/apis/v1alpha1"
 	"github.com/stretchr/testify/require"
 	walgv1beta1 "github.com/wal-g/cnpg-plugin-wal-g/api/v1beta1"
 	apiv1 "github.com/xataio/xata-cnpg/api/v1"
@@ -17,6 +18,7 @@ import (
 	"xata/internal/envtestutil"
 	"xata/services/branching-replica-operator/api/v1alpha1"
 	"xata/services/branching-replica-operator/pkg/reconciler"
+	"xata/services/branching-replica-operator/pkg/reconciler/resources"
 )
 
 const (
@@ -38,6 +40,14 @@ var testTolerations = []corev1.Toleration{
 	},
 }
 
+// testPodIdentity are the pod identity settings the reconciler under test is
+// configured with
+var testPodIdentity = resources.PodIdentityConfig{
+	ClusterName:   "test-cluster",
+	RoleARN:       "arn:aws:iam::111111111111:role/test-replicas",
+	TargetRoleARN: "arn:aws:iam::222222222222:role/test-archive-reader",
+}
+
 var k8sClient client.Client
 
 func TestMain(m *testing.M) {
@@ -48,6 +58,7 @@ func TestMain(m *testing.M) {
 			v1alpha1.AddToScheme,
 			apiv1.AddToScheme,
 			walgv1beta1.AddToScheme,
+			eksv1alpha1.AddToScheme,
 		},
 		Namespaces: []string{TestNamespace},
 		ReconcilerSetup: func(_ context.Context, mgr ctrl.Manager) error {
@@ -55,6 +66,7 @@ func TestMain(m *testing.M) {
 				Client:           mgr.GetClient(),
 				Tolerations:      testTolerations,
 				ImagePullSecrets: []string{testImagePullSecret},
+				PodIdentity:      &testPodIdentity,
 			}
 			return r.SetupWithManager(mgr)
 		},

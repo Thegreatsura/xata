@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 
+	eksv1alpha1 "github.com/aws-controllers-k8s/eks-controller/apis/v1alpha1"
 	walgv1beta1 "github.com/wal-g/cnpg-plugin-wal-g/api/v1beta1"
 	apiv1 "github.com/xataio/xata-cnpg/api/v1"
 	corev1 "k8s.io/api/core/v1"
@@ -12,6 +13,7 @@ import (
 	"sigs.k8s.io/controller-runtime/pkg/client"
 
 	"xata/services/branching-replica-operator/api/v1alpha1"
+	"xata/services/branching-replica-operator/pkg/reconciler/resources"
 )
 
 const (
@@ -23,6 +25,7 @@ const (
 // +kubebuilder:rbac:groups=xata.io,resources=branchingreplicas/status,verbs=patch,namespace=xata-branching-replicas
 // +kubebuilder:rbac:groups=postgresql.cnpg.io,resources=clusters,verbs=get;list;watch;create;patch,namespace=xata-branching-replicas
 // +kubebuilder:rbac:groups=cnpg-extensions.yandex.cloud,resources=backupconfigs,verbs=get;list;watch;create;update,namespace=xata-branching-replicas
+// +kubebuilder:rbac:groups=eks.services.k8s.aws,resources=podidentityassociations,verbs=get;list;watch;create;patch,namespace=xata-branching-replicas
 // +kubebuilder:rbac:groups="",resources=persistentvolumeclaims,verbs=get;list;watch,namespace=xata-branching-replicas
 // +kubebuilder:rbac:groups=xata.io,resources=xvols,verbs=get
 
@@ -31,6 +34,7 @@ type BranchingReplicaReconciler struct {
 	client.Client
 	Tolerations      []corev1.Toleration
 	ImagePullSecrets []string
+	PodIdentity      *resources.PodIdentityConfig
 }
 
 // Reconcile reconciles a BranchingReplica resource
@@ -60,6 +64,11 @@ func (r *BranchingReplicaReconciler) Reconcile(ctx context.Context, req ctrl.Req
 		}
 	}()
 
+	// Reconcile the PodIdentityAssociation resource for the BranchingReplica
+	if err = r.reconcilePodIdentityAssociation(ctx, &replica); err != nil {
+		return ctrl.Result{}, fmt.Errorf("reconcile pod identity association: %w", err)
+	}
+
 	// Reconcile the BackupConfig resource for the BranchingReplica
 	if err = r.reconcileBackupConfig(ctx, &replica); err != nil {
 		return ctrl.Result{}, fmt.Errorf("reconcile backup config: %w", err)
@@ -87,10 +96,16 @@ func (r *BranchingReplicaReconciler) Reconcile(ctx context.Context, req ctrl.Req
 
 // SetupWithManager sets up the controller with the Manager
 func (r *BranchingReplicaReconciler) SetupWithManager(mgr ctrl.Manager) error {
-	return ctrl.NewControllerManagedBy(mgr).
+	builder := ctrl.NewControllerManagedBy(mgr).
 		Named(ReconcilerName).
 		For(&v1alpha1.BranchingReplica{}).
 		Owns(&apiv1.Cluster{}).
-		Owns(&walgv1beta1.BackupConfig{}).
-		Complete(r)
+		Owns(&walgv1beta1.BackupConfig{})
+
+	// The PodIdentityAssociation CRD only exists where ACK is installed
+	if r.PodIdentity != nil {
+		builder = builder.Owns(&eksv1alpha1.PodIdentityAssociation{})
+	}
+
+	return builder.Complete(r)
 }
