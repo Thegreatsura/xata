@@ -26,7 +26,7 @@ const (
 
 	// DefaultBackupRetentionPeriod and BackupMethodPgBackRest are exported so
 	// the api backup adapters delegate here instead of keeping their own copies.
-	DefaultBackupRetentionPeriod = 2 // days
+	DefaultBackupRetentionPeriod = 7 // days
 	BackupMethodPgBackRest       = "pgbackrest"
 
 	// branchDatabaseName is the database managed users connect to, unless the

@@ -3,6 +3,7 @@ package branch
 import (
 	"context"
 	"errors"
+	"fmt"
 	"testing"
 
 	"xata/internal/flags"
@@ -320,7 +321,7 @@ func TestProvision(t *testing.T) {
 				require.Equal(t, DefaultBackupRetentionPeriod, tc.payload.BackupRetentionPeriod)
 				require.NotNil(t, tc.payload.BackupConfig)
 				require.True(t, tc.payload.BackupConfig.BackupsEnabled)
-				require.Equal(t, "2d", tc.payload.BackupConfig.BackupRetention)
+				require.Equal(t, fmt.Sprintf("%dd", DefaultBackupRetentionPeriod), tc.payload.BackupConfig.BackupRetention)
 				require.Equal(t, BackupMethodPgBackRest, tc.payload.BackupConfig.BackupMethod)
 			default:
 				require.Equal(t, tc.wantErr, err)
