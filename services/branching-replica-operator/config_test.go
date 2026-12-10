@@ -21,6 +21,7 @@ func TestConfigValidate(t *testing.T) {
 				EKSClusterName:           "cell-1",
 				PodIdentityRoleARN:       "arn:aws:iam::111111111111:role/replicas",
 				PodIdentityTargetRoleARN: "arn:aws:iam::222222222222:role/archive-reader",
+				EmptyCredentialsSecret:   "empty-credentials",
 			},
 		},
 		"cluster name only": {
@@ -29,8 +30,17 @@ func TestConfigValidate(t *testing.T) {
 		},
 		"target role missing": {
 			config: Config{
-				EKSClusterName:     "cell-1",
-				PodIdentityRoleARN: "arn:aws:iam::111111111111:role/replicas",
+				EKSClusterName:         "cell-1",
+				PodIdentityRoleARN:     "arn:aws:iam::111111111111:role/replicas",
+				EmptyCredentialsSecret: "empty-credentials",
+			},
+			wantErr: true,
+		},
+		"empty credentials secret missing": {
+			config: Config{
+				EKSClusterName:           "cell-1",
+				PodIdentityRoleARN:       "arn:aws:iam::111111111111:role/replicas",
+				PodIdentityTargetRoleARN: "arn:aws:iam::222222222222:role/archive-reader",
 			},
 			wantErr: true,
 		},
@@ -62,11 +72,13 @@ func TestConfigPodIdentity(t *testing.T) {
 				EKSClusterName:           "cell-1",
 				PodIdentityRoleARN:       "arn:aws:iam::111111111111:role/replicas",
 				PodIdentityTargetRoleARN: "arn:aws:iam::222222222222:role/archive-reader",
+				EmptyCredentialsSecret:   "empty-credentials",
 			},
 			want: &resources.PodIdentityConfig{
-				ClusterName:   "cell-1",
-				RoleARN:       "arn:aws:iam::111111111111:role/replicas",
-				TargetRoleARN: "arn:aws:iam::222222222222:role/archive-reader",
+				ClusterName:            "cell-1",
+				RoleARN:                "arn:aws:iam::111111111111:role/replicas",
+				TargetRoleARN:          "arn:aws:iam::222222222222:role/archive-reader",
+				EmptyCredentialsSecret: "empty-credentials",
 			},
 		},
 	}

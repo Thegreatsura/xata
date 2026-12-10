@@ -15,6 +15,8 @@ config:
   eksClusterName: ""
   podIdentityRoleARN: ""
   podIdentityTargetRoleARN: ""
+  # Secret with empty AWS keys, created when EKS Pod Identity is on.
+  emptyCredentialsSecret: branching-replica-empty-credentials
 
 resources:
   limits:

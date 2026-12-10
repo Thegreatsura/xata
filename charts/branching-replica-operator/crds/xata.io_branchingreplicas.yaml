@@ -146,7 +146,9 @@ spec:
                       accessKeyIdRef:
                         description: |-
                           AccessKeyIDRef references the access key ID of read-only credentials
-                          for the archive
+                          for the archive. If it and AccessKeySecretRef are not set, the archive
+                          is read with the identity of the replica's pods, which requires EKS Pod
+                          Identity to be configured on the operator.
                         properties:
                           key:
                             description: The key of the secret to select from.  Must
@@ -242,10 +244,13 @@ spec:
                         type: object
                         x-kubernetes-map-type: atomic
                     required:
-                    - accessKeyIdRef
-                    - accessKeySecretRef
                     - prefix
                     type: object
+                    x-kubernetes-validations:
+                    - message: accessKeyIdRef and accessKeySecretRef must be set together
+                      rule: has(self.accessKeyIdRef) == has(self.accessKeySecretRef)
+                    - message: sessionTokenRef requires accessKeyIdRef and accessKeySecretRef
+                      rule: '!has(self.sessionTokenRef) || has(self.accessKeyIdRef)'
                 required:
                 - s3
                 type: object

@@ -16,17 +16,23 @@ type Config struct {
 	EKSClusterName           string `env:"XATA_BRANCHING_REPLICAS_EKS_CLUSTER_NAME" env-description:"name of the EKS cluster the operator runs in; set with both pod identity role ARNs to give each replica an EKS Pod Identity association"`
 	PodIdentityRoleARN       string `env:"XATA_BRANCHING_REPLICAS_POD_IDENTITY_ROLE_ARN" env-description:"IAM role in the cluster's account that EKS Pod Identity assumes first for replica pods"`
 	PodIdentityTargetRoleARN string `env:"XATA_BRANCHING_REPLICAS_POD_IDENTITY_TARGET_ROLE_ARN" env-description:"IAM role in the account that owns the archive buckets, whose credentials replica pods receive"`
+	EmptyCredentialsSecret   string `env:"XATA_BRANCHING_REPLICAS_EMPTY_CREDENTIALS_SECRET" env-description:"Secret in the replicas namespace with empty AWS access key values, used for replicas that set no archive credentials"`
 }
 
 // validate checks that the pod identity settings are all set or all unset
 func (c Config) validate() error {
-	settings := []string{c.EKSClusterName, c.PodIdentityRoleARN, c.PodIdentityTargetRoleARN}
+	settings := []string{
+		c.EKSClusterName,
+		c.PodIdentityRoleARN,
+		c.PodIdentityTargetRoleARN,
+		c.EmptyCredentialsSecret,
+	}
 
 	anyUnset := slices.Contains(settings, "")
 	anySet := slices.ContainsFunc(settings, func(s string) bool { return s != "" })
 
 	if anySet && anyUnset {
-		return errors.New("pod identity: EKS cluster name, role ARN and target role ARN must be set together")
+		return errors.New("pod identity: EKS cluster name, role ARN, target role ARN and empty credentials secret must be set together")
 	}
 
 	return nil
@@ -40,8 +46,9 @@ func (c Config) podIdentity() *resources.PodIdentityConfig {
 	}
 
 	return &resources.PodIdentityConfig{
-		ClusterName:   c.EKSClusterName,
-		RoleARN:       c.PodIdentityRoleARN,
-		TargetRoleARN: c.PodIdentityTargetRoleARN,
+		ClusterName:            c.EKSClusterName,
+		RoleARN:                c.PodIdentityRoleARN,
+		TargetRoleARN:          c.PodIdentityTargetRoleARN,
+		EmptyCredentialsSecret: c.EmptyCredentialsSecret,
 	}
 }

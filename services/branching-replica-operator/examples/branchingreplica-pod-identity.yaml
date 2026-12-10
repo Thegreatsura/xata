@@ -1,0 +1,45 @@
+apiVersion: xata.io/v1alpha1
+kind: BranchingReplica
+metadata:
+  # With EKS Pod Identity the name decides which bucket the replica can
+  # read: it must equal the bucket tag that the target role's policy
+  # compares. Here that tag has the name of the bucket.
+  name: example-archive
+  namespace: xata-branching-replicas
+spec:
+  source:
+    # Where the archive is in S3. No credentials are set, so the replica's
+    # pods read it with their own identity. The operator must have EKS Pod
+    # Identity configured.
+    s3:
+      # The exact prefix that the source's WAL-G writes to: the one that
+      # contains basebackups_005/ and wal_005/.
+      prefix: s3://example-archive
+      region: us-east-1
+  postgres:
+    image: ghcr.io/xataio/postgres-images/cnpg-postgres-plus:18.7
+    resources:
+      requests:
+        cpu: 250m
+        memory: 512Mi
+      limits:
+        cpu: "1"
+        memory: 512Mi
+    parameters:
+      max_connections: "500"
+      max_worker_processes: "32"
+      max_wal_senders: "10"
+      max_prepared_transactions: "0"
+      max_locks_per_transaction: "64"
+  walg:
+    downloadConcurrency: 4
+    resources:
+      requests:
+        cpu: 50m
+        memory: 512Mi
+      limits:
+        cpu: 500m
+        memory: 512Mi
+  storage:
+    size: 10Gi
+    storageClass: xatastor

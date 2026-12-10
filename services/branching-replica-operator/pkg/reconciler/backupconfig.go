@@ -32,7 +32,7 @@ func (r *BranchingReplicaReconciler) reconcileBackupConfig(
 		metav1.SetMetaDataLabel(&backupConfig.ObjectMeta, resources.BranchingReplicaLabel, replica.Name)
 
 		// Set the spec for the BackupConfig
-		backupConfig.Spec = resources.BackupConfigSpec(replica)
+		backupConfig.Spec = resources.BackupConfigSpec(replica, r.PodIdentity)
 
 		return nil
 	})

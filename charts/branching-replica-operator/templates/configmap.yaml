@@ -18,3 +18,6 @@ data:
   {{- with .Values.config.podIdentityTargetRoleARN }}
   XATA_BRANCHING_REPLICAS_POD_IDENTITY_TARGET_ROLE_ARN: {{ . | quote }}
   {{- end }}
+  {{- if .Values.config.eksClusterName }}
+  XATA_BRANCHING_REPLICAS_EMPTY_CREDENTIALS_SECRET: {{ .Values.config.emptyCredentialsSecret | quote }}
+  {{- end }}

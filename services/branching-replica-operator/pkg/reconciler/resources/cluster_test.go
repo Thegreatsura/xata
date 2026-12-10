@@ -174,13 +174,13 @@ func baseClusterConfig() resources.ClusterConfig {
 		Source: v1alpha1.SourceSpec{
 			S3: v1alpha1.S3Spec{
 				Prefix: testPrefix,
-				AccessKeyIDRef: corev1.SecretKeySelector{
-					LocalObjectReference: corev1.LocalObjectReference{Name: "test-credentials"},
-					Key:                  "AWS_ACCESS_KEY_ID",
+				AccessKeyIDRef: &corev1.SecretKeySelector{
+					Name: "test-credentials",
+					Key:  "AWS_ACCESS_KEY_ID",
 				},
-				AccessKeySecretRef: corev1.SecretKeySelector{
-					LocalObjectReference: corev1.LocalObjectReference{Name: "test-credentials"},
-					Key:                  "AWS_SECRET_ACCESS_KEY",
+				AccessKeySecretRef: &corev1.SecretKeySelector{
+					Name: "test-credentials",
+					Key:  "AWS_SECRET_ACCESS_KEY",
 				},
 			},
 		},

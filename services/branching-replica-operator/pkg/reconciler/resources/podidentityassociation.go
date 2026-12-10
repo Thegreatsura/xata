@@ -12,6 +12,10 @@ type PodIdentityConfig struct {
 	ClusterName   string
 	RoleARN       string
 	TargetRoleARN string
+
+	// EmptyCredentialsSecret is the name of a Secret with empty AWS access
+	// key values, for BranchingReplicas that set no credentials
+	EmptyCredentialsSecret string
 }
 
 // SetPodIdentityAssociationSpec sets the fields of the PodIdentityAssociation

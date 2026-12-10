@@ -35,6 +35,8 @@ type SourceSpec struct {
 
 // S3Spec describes a WAL-G archive in S3, or in an S3-compatible store, and
 // the credentials to read it
+// +kubebuilder:validation:XValidation:rule="has(self.accessKeyIdRef) == has(self.accessKeySecretRef)",message="accessKeyIdRef and accessKeySecretRef must be set together"
+// +kubebuilder:validation:XValidation:rule="!has(self.sessionTokenRef) || has(self.accessKeyIdRef)",message="sessionTokenRef requires accessKeyIdRef and accessKeySecretRef"
 type S3Spec struct {
 	// Prefix is the exact prefix that the source's WAL-G writes to, for
 	// example s3://bucket/path/to/folder. WAL-G reads it verbatim, with no
@@ -57,14 +59,16 @@ type S3Spec struct {
 	ForcePathStyle bool `json:"forcePathStyle,omitempty"`
 
 	// AccessKeyIDRef references the access key ID of read-only credentials
-	// for the archive
-	// +kubebuilder:validation:Required
-	AccessKeyIDRef corev1.SecretKeySelector `json:"accessKeyIdRef"`
+	// for the archive. If it and AccessKeySecretRef are not set, the archive
+	// is read with the identity of the replica's pods, which requires EKS Pod
+	// Identity to be configured on the operator.
+	// +optional
+	AccessKeyIDRef *corev1.SecretKeySelector `json:"accessKeyIdRef,omitempty"`
 
 	// AccessKeySecretRef references the secret access key of read-only
 	// credentials for the archive
-	// +kubebuilder:validation:Required
-	AccessKeySecretRef corev1.SecretKeySelector `json:"accessKeySecretRef"`
+	// +optional
+	AccessKeySecretRef *corev1.SecretKeySelector `json:"accessKeySecretRef,omitempty"`
 
 	// SessionTokenRef references the session token of temporary credentials.
 	// Set it when the access key belongs to a session. The token is read

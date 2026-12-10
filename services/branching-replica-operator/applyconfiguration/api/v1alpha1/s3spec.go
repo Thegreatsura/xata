@@ -25,7 +25,9 @@ type S3SpecApplyConfiguration struct {
 	// that do not support bucket subdomains
 	ForcePathStyle *bool `json:"forcePathStyle,omitempty"`
 	// AccessKeyIDRef references the access key ID of read-only credentials
-	// for the archive
+	// for the archive. If it and AccessKeySecretRef are not set, the archive
+	// is read with the identity of the replica's pods, which requires EKS Pod
+	// Identity to be configured on the operator.
 	AccessKeyIDRef *v1.SecretKeySelector `json:"accessKeyIdRef,omitempty"`
 	// AccessKeySecretRef references the secret access key of read-only
 	// credentials for the archive

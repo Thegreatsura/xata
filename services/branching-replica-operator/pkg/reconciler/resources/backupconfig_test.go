@@ -15,9 +15,14 @@ import (
 func TestBackupConfigSpec(t *testing.T) {
 	t.Parallel()
 
+	podIdentity := &resources.PodIdentityConfig{
+		EmptyCredentialsSecret: "test-empty-credentials",
+	}
+
 	tests := map[string]struct {
-		modifier func(*v1alpha1.BranchingReplica)
-		want     walgv1beta1.BackupConfigSpec
+		modifier    func(*v1alpha1.BranchingReplica)
+		podIdentity *resources.PodIdentityConfig
+		want        walgv1beta1.BackupConfigSpec
 	}{
 		"minimal configuration": {
 			modifier: nil,
@@ -80,6 +85,42 @@ func TestBackupConfigSpec(t *testing.T) {
 				},
 			},
 		},
+		"no credentials with pod identity": {
+			modifier: func(replica *v1alpha1.BranchingReplica) {
+				replica.Spec.Source.S3.AccessKeyIDRef = nil
+				replica.Spec.Source.S3.AccessKeySecretRef = nil
+			},
+			podIdentity: podIdentity,
+			want: walgv1beta1.BackupConfigSpec{
+				Storage: walgv1beta1.StorageConfig{
+					StorageType: "s3",
+					S3: &walgv1beta1.S3StorageConfig{
+						Prefix: testPrefix,
+						AccessKeyIDRef: &corev1.SecretKeySelector{
+							Name: "test-empty-credentials",
+							Key:  "AWS_ACCESS_KEY_ID",
+						},
+						AccessKeySecretRef: &corev1.SecretKeySelector{
+							Name: "test-empty-credentials",
+							Key:  "AWS_SECRET_ACCESS_KEY",
+						},
+					},
+				},
+				Retention: walgv1beta1.BackupRetentionConfig{
+					IgnoreForBackupConfigDeletion: true,
+				},
+			},
+		},
+		"credentials with pod identity": {
+			modifier:    nil,
+			podIdentity: podIdentity,
+			want: walgv1beta1.BackupConfigSpec{
+				Storage: baseStorageConfig(),
+				Retention: walgv1beta1.BackupRetentionConfig{
+					IgnoreForBackupConfigDeletion: true,
+				},
+			},
+		},
 		"sidecar download concurrency": {
 			modifier: func(replica *v1alpha1.BranchingReplica) {
 				replica.Spec.WALG = &v1alpha1.WALGSpec{
@@ -137,7 +178,7 @@ func TestBackupConfigSpec(t *testing.T) {
 				tt.modifier(replica)
 			}
 
-			got := resources.BackupConfigSpec(replica)
+			got := resources.BackupConfigSpec(replica, tt.podIdentity)
 
 			require.Equal(t, tt.want, got)
 		})

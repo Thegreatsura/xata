@@ -43,9 +43,10 @@ var testTolerations = []corev1.Toleration{
 // testPodIdentity are the pod identity settings the reconciler under test is
 // configured with
 var testPodIdentity = resources.PodIdentityConfig{
-	ClusterName:   "test-cluster",
-	RoleARN:       "arn:aws:iam::111111111111:role/test-replicas",
-	TargetRoleARN: "arn:aws:iam::222222222222:role/test-archive-reader",
+	ClusterName:            "test-cluster",
+	RoleARN:                "arn:aws:iam::111111111111:role/test-replicas",
+	TargetRoleARN:          "arn:aws:iam::222222222222:role/test-archive-reader",
+	EmptyCredentialsSecret: "test-empty-credentials",
 }
 
 var k8sClient client.Client
@@ -110,11 +111,11 @@ func baseReplicaSpec() v1alpha1.BranchingReplicaSpec {
 		Source: v1alpha1.SourceSpec{
 			S3: v1alpha1.S3Spec{
 				Prefix: "s3://test-bucket/archive",
-				AccessKeyIDRef: corev1.SecretKeySelector{
+				AccessKeyIDRef: &corev1.SecretKeySelector{
 					Name: "test-credentials",
 					Key:  "AWS_ACCESS_KEY_ID",
 				},
-				AccessKeySecretRef: corev1.SecretKeySelector{
+				AccessKeySecretRef: &corev1.SecretKeySelector{
 					Name: "test-credentials",
 					Key:  "AWS_SECRET_ACCESS_KEY",
 				},

@@ -8,6 +8,7 @@ import (
 	"github.com/stretchr/testify/require"
 	walgv1beta1 "github.com/wal-g/cnpg-plugin-wal-g/api/v1beta1"
 	apiv1 "github.com/xataio/xata-cnpg/api/v1"
+	corev1 "k8s.io/api/core/v1"
 
 	"xata/internal/envtestutil"
 	"xata/services/branching-replica-operator/api/v1alpha1"
@@ -34,7 +35,7 @@ func TestResourceCreation(t *testing.T) {
 			require.Equal(t, replica.Name, backupConfig.Labels["xata.io/branching-replica"])
 
 			// Expect the BackupConfig to describe the source's archive
-			require.Equal(t, resources.BackupConfigSpec(replica).Storage, backupConfig.Spec.Storage)
+			require.Equal(t, resources.BackupConfigSpec(replica, &testPodIdentity).Storage, backupConfig.Spec.Storage)
 			require.True(t, backupConfig.Spec.Retention.IgnoreForBackupConfigDeletion)
 
 			// Expect the Cluster to be created with the name of the
@@ -64,6 +65,35 @@ func TestResourceCreation(t *testing.T) {
 			require.Equal(t,
 				[]apiv1.LocalObjectReference{{Name: testImagePullSecret}},
 				cluster.Spec.ImagePullSecrets)
+		})
+	})
+
+	t.Run("backup config of a branching replica without credentials uses the empty credentials secret", func(t *testing.T) {
+		t.Parallel()
+		ctx := context.Background()
+
+		// Leave the credentials out of the BranchingReplica
+		spec := baseReplicaSpec()
+		spec.Source.S3.AccessKeyIDRef = nil
+		spec.Source.S3.AccessKeySecretRef = nil
+
+		withBranchingReplica(ctx, t, spec, func(t *testing.T, replica *v1alpha1.BranchingReplica) {
+			// Expect the BackupConfig to be created
+			var backupConfig walgv1beta1.BackupConfig
+			envtestutil.RequireEventuallyNoErr(t, func() error {
+				return getK8SObject(ctx, replica.Name, &backupConfig)
+			})
+
+			// Expect the BackupConfig to reference the reconciler's empty
+			// credentials Secret
+			require.Equal(t, &corev1.SecretKeySelector{
+				Name: testPodIdentity.EmptyCredentialsSecret,
+				Key:  "AWS_ACCESS_KEY_ID",
+			}, backupConfig.Spec.Storage.S3.AccessKeyIDRef)
+			require.Equal(t, &corev1.SecretKeySelector{
+				Name: testPodIdentity.EmptyCredentialsSecret,
+				Key:  "AWS_SECRET_ACCESS_KEY",
+			}, backupConfig.Spec.Storage.S3.AccessKeySecretRef)
 		})
 	})
 

@@ -9,7 +9,7 @@ spec:
     s3:
       # The exact prefix that the source's WAL-G writes to: the one that
       # contains basebackups_005/ and wal_005/.
-      prefix: s3://ptwwk223zwq20r1a1hv6krpwdq
+      prefix: s3://example-archive
       region: us-east-1
       # Read-only credentials for the archive, in a Secret in the same
       # namespace as the BranchingReplica.
