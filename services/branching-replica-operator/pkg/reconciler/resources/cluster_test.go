@@ -223,10 +223,16 @@ func baseClusterSpec() *apiv1ac.ClusterSpecApplyConfiguration {
 			WithParameters(map[string]string{
 				"backupConfig": testReplicaName,
 			})).
-		WithEnv(corev1.EnvVar{
-			Name:  "WALG_S3_PREFIX",
-			Value: testPrefix,
-		}).
+		WithEnv(
+			corev1.EnvVar{
+				Name:  "WALG_S3_PREFIX",
+				Value: testPrefix,
+			},
+			corev1.EnvVar{
+				Name:  "AWS_EC2_METADATA_DISABLED",
+				Value: "true",
+			},
+		).
 		WithManaged(apiv1ac.ManagedConfiguration().
 			WithServices(apiv1ac.ManagedServices().
 				WithDisabledDefaultServices(

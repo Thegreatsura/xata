@@ -17,6 +17,7 @@ const (
 	externalClusterName        = "upstream"
 	SkipWALArchivingAnnotation = "cnpg.io/skipWalArchiving" //nolint:gosec
 	awsSessionTokenEnv         = "AWS_SESSION_TOKEN"        //nolint:gosec
+	awsEC2MetadataDisabledEnv  = "AWS_EC2_METADATA_DISABLED"
 )
 
 // ClusterConfig defines all the configuration needed to build a CNPG Cluster
@@ -110,10 +111,17 @@ func walgPlugin(backupConfigName string) *apiv1ac.PluginConfigurationApplyConfig
 // sets them on the postgres container and the plugin copies that container's
 // environment into its sidecar.
 func sourceEnv(source v1alpha1.SourceSpec) []corev1.EnvVar {
-	env := []corev1.EnvVar{{
-		Name:  walgS3PrefixEnv,
-		Value: source.S3.Prefix,
-	}}
+	env := []corev1.EnvVar{
+		{
+			Name:  walgS3PrefixEnv,
+			Value: source.S3.Prefix,
+		},
+		{
+			// Prevent WAL-G from trying to use the IAM role of the node
+			Name:  awsEC2MetadataDisabledEnv,
+			Value: "true",
+		},
+	}
 
 	if source.S3.SessionTokenRef != nil {
 		env = append(env, corev1.EnvVar{
