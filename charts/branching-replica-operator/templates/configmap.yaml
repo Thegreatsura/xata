@@ -21,3 +21,6 @@ data:
   {{- if .Values.config.eksClusterName }}
   XATA_BRANCHING_REPLICAS_EMPTY_CREDENTIALS_SECRET: {{ .Values.config.emptyCredentialsSecret | quote }}
   {{- end }}
+  {{- with .Values.config.podIdentitySettlePeriod }}
+  XATA_BRANCHING_REPLICAS_POD_IDENTITY_SETTLE_PERIOD: {{ . | quote }}
+  {{- end }}

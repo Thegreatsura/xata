@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	eksv1alpha1 "github.com/aws-controllers-k8s/eks-controller/apis/v1alpha1"
+	ackv1alpha1 "github.com/aws-controllers-k8s/runtime/apis/core/v1alpha1"
 	"github.com/stretchr/testify/require"
 	walgv1beta1 "github.com/wal-g/cnpg-plugin-wal-g/api/v1beta1"
 	apiv1 "github.com/xataio/xata-cnpg/api/v1"
@@ -82,8 +83,24 @@ func TestMain(m *testing.M) {
 }
 
 // withBranchingReplica creates a BranchingReplica with the given spec and a
-// random name, and calls fn with the created resource
+// random name, marks its PodIdentityAssociation as synced as ACK would, and
+// calls fn with the created resource
 func withBranchingReplica(ctx context.Context, t *testing.T, spec v1alpha1.BranchingReplicaSpec,
+	fn func(t *testing.T, replica *v1alpha1.BranchingReplica),
+) {
+	t.Helper()
+
+	withUnsyncedBranchingReplica(ctx, t, spec, func(t *testing.T, replica *v1alpha1.BranchingReplica) {
+		setPodIdentityAssociationSynced(ctx, t, replica.Name)
+
+		fn(t, replica)
+	})
+}
+
+// withUnsyncedBranchingReplica creates a BranchingReplica with the given spec
+// and a random name, and calls fn with the created resource. The
+// PodIdentityAssociation of the BranchingReplica is not marked as synced.
+func withUnsyncedBranchingReplica(ctx context.Context, t *testing.T, spec v1alpha1.BranchingReplicaSpec,
 	fn func(t *testing.T, replica *v1alpha1.BranchingReplica),
 ) {
 	t.Helper()
@@ -143,6 +160,29 @@ func setClusterStatus(ctx context.Context, t *testing.T, cluster *apiv1.Cluster,
 	err := envtestutil.RetryStatusOnConflict(ctx, k8sClient, cluster, func(c *apiv1.Cluster) {
 		c.Status = status
 	})
+	require.NoError(t, err)
+}
+
+// setPodIdentityAssociationSynced marks the PodIdentityAssociation of the
+// named BranchingReplica as synced. Nothing plays ACK's part in envtest, so
+// withBranchingReplica does it for the tests.
+func setPodIdentityAssociationSynced(ctx context.Context, t *testing.T, name string) {
+	t.Helper()
+
+	// Wait for the reconciler to create the PodIdentityAssociation
+	var association eksv1alpha1.PodIdentityAssociation
+	envtestutil.RequireEventuallyNoErr(t, func() error {
+		return getK8SObject(ctx, name, &association)
+	})
+
+	err := envtestutil.RetryStatusOnConflict(ctx, k8sClient, &association,
+		func(a *eksv1alpha1.PodIdentityAssociation) {
+			a.Status.Conditions = []*ackv1alpha1.Condition{{
+				Type:               ackv1alpha1.ConditionTypeResourceSynced,
+				Status:             corev1.ConditionTrue,
+				ObservedGeneration: a.Generation,
+			}}
+		})
 	require.NoError(t, err)
 }
 

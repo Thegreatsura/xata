@@ -9,6 +9,9 @@ import (
 	walgv1beta1 "github.com/wal-g/cnpg-plugin-wal-g/api/v1beta1"
 	apiv1 "github.com/xataio/xata-cnpg/api/v1"
 	corev1 "k8s.io/api/core/v1"
+	apierrors "k8s.io/apimachinery/pkg/api/errors"
+	"k8s.io/apimachinery/pkg/api/meta"
+	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 
 	"xata/internal/envtestutil"
 	"xata/services/branching-replica-operator/api/v1alpha1"
@@ -123,6 +126,44 @@ func TestResourceCreation(t *testing.T) {
 				RoleARN:        new(testPodIdentity.RoleARN),
 				TargetRoleARN:  new(testPodIdentity.TargetRoleARN),
 			}, association.Spec)
+		})
+	})
+
+	t.Run("cluster is created once the pod identity association is synced", func(t *testing.T) {
+		t.Parallel()
+		ctx := context.Background()
+
+		withUnsyncedBranchingReplica(ctx, t, baseReplicaSpec(), func(t *testing.T, replica *v1alpha1.BranchingReplica) {
+			// Expect the Ready condition of the BranchingReplica to be False,
+			// awaiting the PodIdentityAssociation
+			envtestutil.RequireEventuallyTrue(t, func() bool {
+				err := getK8SObject(ctx, replica.Name, replica)
+				if err != nil {
+					return false
+				}
+				c := meta.FindStatusCondition(replica.Status.Conditions, v1alpha1.BranchingReplicaReadyConditionType)
+				if c == nil {
+					return false
+				}
+				return c.Status == metav1.ConditionFalse && c.Reason == v1alpha1.AwaitingPodIdentityAssociationReason
+			})
+
+			// Expect no error to be recorded, as awaiting the PodIdentityAssociation
+			// is not a failure
+			require.Empty(t, replica.Status.LastError)
+
+			// Expect the Cluster not to be created yet
+			var cluster apiv1.Cluster
+			err := getK8SObject(ctx, replica.Name, &cluster)
+			require.True(t, apierrors.IsNotFound(err))
+
+			// Mark the PodIdentityAssociation as synced, as ACK would
+			setPodIdentityAssociationSynced(ctx, t, replica.Name)
+
+			// Expect the Cluster to be created
+			envtestutil.RequireEventuallyNoErr(t, func() error {
+				return getK8SObject(ctx, replica.Name, &cluster)
+			})
 		})
 	})
 }

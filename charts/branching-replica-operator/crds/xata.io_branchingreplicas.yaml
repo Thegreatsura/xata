@@ -20,6 +20,9 @@ spec:
     - jsonPath: .status.conditions[?(@.type=='Ready')].status
       name: Ready
       type: string
+    - jsonPath: .status.conditions[?(@.type=='Ready')].message
+      name: Message
+      type: string
     - jsonPath: .status.primaryXVolName
       name: XVol
       type: string

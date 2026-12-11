@@ -11,13 +11,15 @@ const (
 	ResourcesReadyReason = "ResourcesReady"
 
 	// Reason strings for the `Ready` False condition
-	ReconciliationFailedReason = "ReconciliationFailed"
-	AwaitingXVolReason         = "AwaitingXVol"
+	ReconciliationFailedReason           = "ReconciliationFailed"
+	AwaitingXVolReason                   = "AwaitingXVol"
+	AwaitingPodIdentityAssociationReason = "AwaitingPodIdentityAssociation"
 )
 
 // BranchingReplicaConditionMessages maps condition reasons to human-readable messages
 var BranchingReplicaConditionMessages = map[string]string{
-	ResourcesReadyReason:       "All resources created",
-	AwaitingXVolReason:         "Waiting for Cluster XVol availability",
-	ReconciliationFailedReason: "An error occurred during reconciliation",
+	ResourcesReadyReason:                 "All resources created",
+	AwaitingXVolReason:                   "Waiting for Cluster XVol availability",
+	AwaitingPodIdentityAssociationReason: "Waiting for PodIdentityAssociation sync",
+	ReconciliationFailedReason:           "An error occurred during reconciliation",
 }

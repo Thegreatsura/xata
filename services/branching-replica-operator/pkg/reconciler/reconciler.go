@@ -3,6 +3,7 @@ package reconciler
 import (
 	"context"
 	"fmt"
+	"time"
 
 	eksv1alpha1 "github.com/aws-controllers-k8s/eks-controller/apis/v1alpha1"
 	walgv1beta1 "github.com/wal-g/cnpg-plugin-wal-g/api/v1beta1"
@@ -64,14 +65,24 @@ func (r *BranchingReplicaReconciler) Reconcile(ctx context.Context, req ctrl.Req
 		}
 	}()
 
-	// Reconcile the PodIdentityAssociation resource for the BranchingReplica
-	if err = r.reconcilePodIdentityAssociation(ctx, &replica); err != nil {
-		return ctrl.Result{}, fmt.Errorf("reconcile pod identity association: %w", err)
-	}
-
 	// Reconcile the BackupConfig resource for the BranchingReplica
 	if err = r.reconcileBackupConfig(ctx, &replica); err != nil {
 		return ctrl.Result{}, fmt.Errorf("reconcile backup config: %w", err)
+	}
+
+	// Reconcile the PodIdentityAssociation resource for the BranchingReplica
+	var (
+		ready      bool
+		retryAfter time.Duration
+	)
+	if ready, retryAfter, err = r.reconcilePodIdentityAssociation(ctx, &replica); err != nil {
+		return ctrl.Result{}, fmt.Errorf("reconcile pod identity association: %w", err)
+	}
+
+	// Wait for the association to be ready before reconciling the Cluster
+	if !ready {
+		setReadyCondition(&replica, metav1.ConditionFalse, v1alpha1.AwaitingPodIdentityAssociationReason)
+		return ctrl.Result{RequeueAfter: retryAfter}, nil
 	}
 
 	// Reconcile the Cluster resource for the BranchingReplica

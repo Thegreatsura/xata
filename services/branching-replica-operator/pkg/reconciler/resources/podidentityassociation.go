@@ -1,6 +1,8 @@
 package resources
 
 import (
+	"time"
+
 	eksv1alpha1 "github.com/aws-controllers-k8s/eks-controller/apis/v1alpha1"
 
 	"xata/services/branching-replica-operator/api/v1alpha1"
@@ -16,6 +18,10 @@ type PodIdentityConfig struct {
 	// EmptyCredentialsSecret is the name of a Secret with empty AWS access
 	// key values, for BranchingReplicas that set no credentials
 	EmptyCredentialsSecret string
+
+	// SettlePeriod is how long to wait after the association last changed in
+	// EKS before relying on it
+	SettlePeriod time.Duration
 }
 
 // SetPodIdentityAssociationSpec sets the fields of the PodIdentityAssociation

@@ -2,6 +2,7 @@ package branchingreplicaoperator
 
 import (
 	"testing"
+	"time"
 
 	"github.com/stretchr/testify/require"
 
@@ -73,12 +74,14 @@ func TestConfigPodIdentity(t *testing.T) {
 				PodIdentityRoleARN:       "arn:aws:iam::111111111111:role/replicas",
 				PodIdentityTargetRoleARN: "arn:aws:iam::222222222222:role/archive-reader",
 				EmptyCredentialsSecret:   "empty-credentials",
+				PodIdentitySettlePeriod:  5 * time.Second,
 			},
 			want: &resources.PodIdentityConfig{
 				ClusterName:            "cell-1",
 				RoleARN:                "arn:aws:iam::111111111111:role/replicas",
 				TargetRoleARN:          "arn:aws:iam::222222222222:role/archive-reader",
 				EmptyCredentialsSecret: "empty-credentials",
+				SettlePeriod:           5 * time.Second,
 			},
 		},
 	}

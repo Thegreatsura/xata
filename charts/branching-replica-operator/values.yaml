@@ -17,6 +17,8 @@ config:
   podIdentityTargetRoleARN: ""
   # Secret with empty AWS keys, created when EKS Pod Identity is on.
   emptyCredentialsSecret: branching-replica-empty-credentials
+  # Wait after an Pod Identity association changes before using it. Operator default if empty.
+  podIdentitySettlePeriod: ""
 
 resources:
   limits:
