@@ -49,7 +49,7 @@ type RestoreSpec struct {
 	// Type specifies the type of restore source
 	// +kubebuilder:validation:Required
 	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="restore.type is immutable"
-	// +kubebuilder:validation:Enum=VolumeSnapshot;ObjectStore;BaseBackup;XVolClone
+	// +kubebuilder:validation:Enum=VolumeSnapshot;ObjectStore;BaseBackup;XVolClone;BranchingReplicaXVolClone
 	Type RestoreType `json:"type"`
 
 	// Name is the name of the restore source (for volume snapshot, object store, base backup or XVol clone)
@@ -120,8 +120,12 @@ type RestoreType string
 const (
 	// RestoreTypeVolumeSnapshot restores from a Kubernetes volume snapshot
 	RestoreTypeVolumeSnapshot RestoreType = "VolumeSnapshot"
-	// RestoreTypeXVolClone restores from a clone of an existing XVol
+	// RestoreTypeXVolClone restores from a clone of the XVol of the parent
+	// Branch that Name refers to
 	RestoreTypeXVolClone RestoreType = "XVolClone"
+	// RestoreTypeBranchingReplicaXVolClone restores from a clone of the XVol
+	// of the BranchingReplica that Name refers to
+	RestoreTypeBranchingReplicaXVolClone RestoreType = "BranchingReplicaXVolClone"
 	// RestoreTypeObjectStore restores from object storage (supports PITR with timestamp)
 	RestoreTypeObjectStore RestoreType = "ObjectStore"
 	// RestoreTypeBaseBackup restores from a base backup

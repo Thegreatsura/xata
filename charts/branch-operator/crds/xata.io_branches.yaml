@@ -672,6 +672,7 @@ spec:
                     - ObjectStore
                     - BaseBackup
                     - XVolClone
+                    - BranchingReplicaXVolClone
                     type: string
                     x-kubernetes-validations:
                     - message: restore.type is immutable
