@@ -38,6 +38,7 @@ import (
 	branchv1alpha1 "xata/services/branch-operator/api/v1alpha1"
 	"xata/services/branch-operator/pkg/reconciler/resources"
 	"xata/services/branch-operator/pkg/shared"
+	replicav1alpha1 "xata/services/branching-replica-operator/api/v1alpha1"
 
 	ipfiltering "xata/services/clusters/internal/ipfiltering"
 
@@ -122,6 +123,9 @@ func (c *ClustersService) Init(ctx context.Context) error {
 	}
 	if err := cpv1alpha1.AddToScheme(scheme); err != nil {
 		return fmt.Errorf("cannot add clusterpool scheme: %w", err)
+	}
+	if err := replicav1alpha1.AddToScheme(scheme); err != nil {
+		return fmt.Errorf("cannot add branching replica scheme: %w", err)
 	}
 
 	// Get Kubernetes configuration

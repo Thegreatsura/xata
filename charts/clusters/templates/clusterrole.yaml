@@ -73,3 +73,18 @@ rules:
     verbs:
       - get
       - update
+{{- if .Values.config.clusters.branchingReplicas.enabled }}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: access-branching-replicas
+  namespace: {{ .Values.config.clusters.branchingReplicasNamespace }}
+rules:
+  - apiGroups:
+      - xata.io
+    resources:
+      - branchingreplicas
+    verbs:
+      - get
+{{- end }}

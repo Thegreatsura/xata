@@ -73,14 +73,14 @@ def create_resources():
                 only=['./services/auth'] + COMMON_DEPENDENCIES)
     docker_build('xatatech/clusters', '.',
                 build_args={'SERVICE_NAME': 'clusters'},
-                only=['./services/clusters', './services/branch-operator'] + COMMON_DEPENDENCIES)
+                only=['./services/clusters', './services/branch-operator', './services/branching-replica-operator/api'] + COMMON_DEPENDENCIES)
     docker_build('xatatech/gateway', '.',
                 build_args={'SERVICE_NAME': 'gateway'},
                 only=['./services/gateway'] + COMMON_DEPENDENCIES)
     # OSS projects service
     docker_build('xatatech/projects', '.',
                 build_args={'SERVICE_NAME': 'projects', 'SERVICE_PATH': './services/projects'},
-                only=['./services/projects', './services/clusters', './services/branch-operator'] + COMMON_DEPENDENCIES)
+                only=['./services/projects', './services/clusters', './services/branch-operator', './services/branching-replica-operator/api'] + COMMON_DEPENDENCIES)
     docker_build('xatatech/branch-operator', '.',
                 build_args={'SERVICE_NAME': 'branch-operator'},
                 only=['./services/branch-operator'] + COMMON_DEPENDENCIES)

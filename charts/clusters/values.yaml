@@ -33,6 +33,9 @@ grpc:
 config:
   clusters:
     clustersNamespace: xata-clusters
+    branchingReplicasNamespace: xata-branching-replicas
+    branchingReplicas:
+      enabled: false
     storageClass: ""
     nodeSelector: ""
     volumeSnapshotClass: ""

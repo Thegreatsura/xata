@@ -15,6 +15,7 @@ const (
 type Config struct {
 	KubeConfig                  string            `env:"KUBECONFIG" env-default:"" env-description:"path to the kube config file"`
 	ClustersNamespace           string            `env:"XATA_CLUSTERS_NAMESPACE" env-default:"xata-clusters" env-description:"namespace for creating the clusters"`
+	BranchingReplicasNamespace  string            `env:"XATA_BRANCHING_REPLICAS_NAMESPACE" env-default:"xata-branching-replicas" env-description:"namespace where the branching replica operator manages BranchingReplica resources"`
 	XataNamespace               string            `env:"XATA_NAMESPACE" env-default:"xata" env-description:"namespace for xata services"`
 	ClustersNodeSelector        map[string]string `env:"XATA_CLUSTERS_NODE_SELECTOR" env-default:"" env-description:"node selector for the clusters"`
 	ClustersStorageRequest      int32             `env:"XATA_CLUSTERS_STORAGE_REQUEST_GB" env-default:"250" env-description:"default storage size of the cluster in Gb"`
