@@ -29,6 +29,7 @@ import (
 	"xata/services/branch-operator/pkg/reconciler"
 	"xata/services/branch-operator/pkg/reconciler/metrics"
 	"xata/services/branch-operator/pkg/wakeup"
+	replicav1alpha1 "xata/services/branching-replica-operator/api/v1alpha1"
 )
 
 var xvolGVK = schema.GroupVersionKind{
@@ -38,6 +39,8 @@ var xvolGVK = schema.GroupVersionKind{
 }
 
 var clusterPoolGVK = poolv1alpha1.GroupVersion.WithKind(poolv1alpha1.ClusterPoolKind)
+
+var branchingReplicaGVK = replicav1alpha1.GroupVersion.WithKind(replicav1alpha1.BranchingReplicaKind)
 
 // Ensure BranchOperatorService implements Service interface
 var _ service.Service = (*BranchOperatorService)(nil)
@@ -95,6 +98,9 @@ func (s *BranchOperatorService) Init(ctx context.Context) error {
 	if err := poolv1alpha1.AddToScheme(scheme); err != nil {
 		return err
 	}
+	if err := replicav1alpha1.AddToScheme(scheme); err != nil {
+		return err
+	}
 
 	podNamespaces := []string{s.config.ClustersNamespace}
 	if s.config.XatastorEnabled {
@@ -144,6 +150,11 @@ func (s *BranchOperatorService) Init(ctx context.Context) error {
 	}
 	if hasAPIResource(config, xvolGVK) {
 		cacheByObject[newXVolObject()] = cache.ByObject{}
+	}
+	if hasAPIResource(config, branchingReplicaGVK) {
+		cacheByObject[&replicav1alpha1.BranchingReplica{}] = cache.ByObject{
+			Namespaces: cacheNamespaces(s.config.BranchingReplicasNamespace),
+		}
 	}
 
 	// Create the controller manager

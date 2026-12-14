@@ -16,6 +16,11 @@ config:
     # Namespace of the BranchingReplicas that the branching replica
     # operator manages.
     branchingReplicasNamespace: xata-branching-replicas
+    branchingReplicas:
+      # Give the operator read access to the BranchingReplicas in
+      # branchingReplicasNamespace, which a Branch with restore type
+      # BranchingReplicaXVolClone needs.
+      enabled: false
     # ARN of the IAM role that pgBackRest uses for Branches with
     # s3.keyType=web-id. If you set it, each Cluster gets the web identity
     # token volume and the AWS_ROLE_ARN environment variable.

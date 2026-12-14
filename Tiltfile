@@ -83,7 +83,7 @@ def create_resources():
                 only=['./services/projects', './services/clusters', './services/branch-operator', './services/branching-replica-operator/api'] + COMMON_DEPENDENCIES)
     docker_build('xatatech/branch-operator', '.',
                 build_args={'SERVICE_NAME': 'branch-operator'},
-                only=['./services/branch-operator'] + COMMON_DEPENDENCIES)
+                only=['./services/branch-operator', './services/branching-replica-operator/api'] + COMMON_DEPENDENCIES)
 
     docker_build('xatatech/keycloak', './dev/docker/keycloak',
                 build_args={'NO_THEME': 'true'})

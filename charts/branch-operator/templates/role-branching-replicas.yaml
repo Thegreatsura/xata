@@ -1,0 +1,16 @@
+{{- if .Values.config.branchOperator.branchingReplicas.enabled }}
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: branch-operator
+  namespace: {{ .Values.config.branchOperator.branchingReplicasNamespace }}
+rules:
+- apiGroups:
+  - xata.io
+  resources:
+  - branchingreplicas
+  verbs:
+  - get
+  - list
+  - watch
+{{- end }}
