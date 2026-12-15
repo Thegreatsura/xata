@@ -13,6 +13,7 @@ import (
 	"xata/internal/extensions"
 	"xata/internal/postgresversions"
 	"xata/services/branch-operator/api/v1alpha1"
+	replicav1alpha1 "xata/services/branching-replica-operator/api/v1alpha1"
 )
 
 // validateSQLIdentityImages checks a map of Postgres major version to image.
@@ -66,13 +67,18 @@ func sqlIdentityImage(images map[string]string, image string) (string, error) {
 }
 
 // WithSQLIdentityImage sets the image of a new Branch with a non-legacy SQL
-// identity. A child keeps the image of its parent and a restore the image of
-// its source. Another Branch takes the image that images gives for the major
-// version of the requested image. Set the SQL identity and the parent
-// overrides first.
-func (b *BranchBuilder) WithSQLIdentityImage(images map[string]string, parent, restoreSource *v1alpha1.Branch) error {
+// identity. A child keeps the image of its parent, a Branch created from a
+// BranchingReplica the image of the replica, and a restore the image of its
+// source. Another Branch takes the image that images gives for the major
+// version of the requested image. Set the SQL identity and the overrides from
+// the parent or the replica first.
+func (b *BranchBuilder) WithSQLIdentityImage(
+	images map[string]string,
+	parent, restoreSource *v1alpha1.Branch,
+	replica *replicav1alpha1.BranchingReplica,
+) error {
 	spec := &b.branch.Spec
-	if spec.SQLIdentity == v1alpha1.SQLIdentityLegacy || parent != nil {
+	if spec.SQLIdentity == v1alpha1.SQLIdentityLegacy || parent != nil || replica != nil {
 		return nil
 	}
 	if restoreSource != nil {

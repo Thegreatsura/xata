@@ -3,6 +3,7 @@ package clusters
 import (
 	"context"
 	"fmt"
+	"slices"
 	"testing"
 	"time"
 
@@ -31,6 +32,7 @@ import (
 	cpv1alpha1 "xata/proto/clusterpool-operator/api/v1alpha1"
 	"xata/services/branch-operator/api/v1alpha1"
 	"xata/services/branch-operator/pkg/shared"
+	replicav1alpha1 "xata/services/branching-replica-operator/api/v1alpha1"
 	"xata/services/clusters/internal/connectors/cnpg"
 	cnpgmocks "xata/services/clusters/internal/connectors/cnpg/mocks"
 )
@@ -220,6 +222,45 @@ func TestCreatePostgresCluster(t *testing.T) {
 				b.Spec.ClusterSpec.Postgres.SharedPreloadLibraries = []string{"xatautils", "pg_stat_statements"}
 				b.Annotations = map[string]string{
 					v1alpha1.WakeupPoolAnnotation:     "test-pool",
+					v1alpha1.AwaitingWakeupAnnotation: "true",
+				}
+			},
+			wantWUR: true,
+		},
+		{
+			name:         "branch from a branching replica uses BranchingReplicaXVolClone restore",
+			extraObjects: []client.Object{branchingReplica("ghcr.io/xataio/postgres-images/cnpg-postgres-plus:16.3")},
+			requestFn: func(r *clustersv1.CreatePostgresClusterRequest) {
+				r.DataSource = &clustersv1.CreatePostgresClusterRequest_BranchingReplica{
+					BranchingReplica: &clustersv1.BranchingReplica{
+						ReplicaId: "test-replica",
+					},
+				}
+			},
+			expectedBranchFn: func(b *v1alpha1.Branch) {
+				b.Spec.Restore = &v1alpha1.RestoreSpec{
+					Type: v1alpha1.RestoreTypeBranchingReplicaXVolClone,
+					Name: "test-replica",
+				}
+				b.Spec.ClusterSpec.Name = nil
+				b.Spec.ClusterSpec.Instances = 1
+				b.Spec.ClusterSpec.Image = "ghcr.io/xataio/postgres-images/cnpg-postgres-plus:16.3"
+				b.Spec.ClusterSpec.Storage.Size = "20Gi"
+				b.Spec.ClusterSpec.Resources = corev1.ResourceRequirements{
+					Requests: corev1.ResourceList{
+						corev1.ResourceCPU:    resource.MustParse("250m"),
+						corev1.ResourceMemory: resource.MustParse("512Mi"),
+					},
+					Limits: corev1.ResourceList{
+						corev1.ResourceCPU:    resource.MustParse("1"),
+						corev1.ResourceMemory: resource.MustParse("512Mi"),
+					},
+				}
+				// The parameters of the replica replace those of the request
+				b.Spec.ClusterSpec.Postgres.Parameters = updatePostgresParam(b.Spec.ClusterSpec.Postgres.Parameters, "max_connections", "500")
+				b.Spec.ClusterSpec.Postgres.Parameters = removePostgresParam(b.Spec.ClusterSpec.Postgres.Parameters, "shared_buffers")
+				b.Annotations = map[string]string{
+					v1alpha1.WakeupPoolAnnotation:     "test-replica-pool",
 					v1alpha1.AwaitingWakeupAnnotation: "true",
 				}
 			},
@@ -508,6 +549,31 @@ func TestCreatePostgresCluster(t *testing.T) {
 				r.DataSource = &clustersv1.CreatePostgresClusterRequest_ContinuousBackup{
 					ContinuousBackup: &clustersv1.ContinuousBackup{
 						ClusterId: "",
+					},
+				}
+			},
+			expectedStatusCode: codes.InvalidArgument,
+		},
+		{
+			name: "error - branch from a non-existent branching replica",
+			requestFn: func(r *clustersv1.CreatePostgresClusterRequest) {
+				r.DataSource = &clustersv1.CreatePostgresClusterRequest_BranchingReplica{
+					BranchingReplica: &clustersv1.BranchingReplica{
+						ReplicaId: "non-existent-replica",
+					},
+				}
+			},
+			expectedStatusCode: codes.NotFound,
+		},
+		{
+			name:         "error - branch from a branching replica but request includes a parent id",
+			parentBranch: parentBranch(),
+			extraObjects: []client.Object{branchingReplica(testImage)},
+			requestFn: func(r *clustersv1.CreatePostgresClusterRequest) {
+				r.ParentId = new("gmnfj6042d3qd09dcc8a7le0eo")
+				r.DataSource = &clustersv1.CreatePostgresClusterRequest_BranchingReplica{
+					BranchingReplica: &clustersv1.BranchingReplica{
+						ReplicaId: "test-replica",
 					},
 				}
 			},
@@ -835,7 +901,7 @@ func TestCreatePostgresCluster(t *testing.T) {
 				if tt.wantWUR {
 					require.NoError(t, wurErr)
 					require.Equal(t, branch.Name, wur.Spec.BranchName)
-					require.Equal(t, v1alpha1.XVolCloneName(tt.parentBranch.Name, branch.Name), wur.Spec.XVolName)
+					require.Equal(t, v1alpha1.XVolCloneName(branch.Spec.Restore.Name, branch.Name), wur.Spec.XVolName)
 				} else {
 					require.True(t, errors.IsNotFound(wurErr))
 				}
@@ -2247,6 +2313,7 @@ func setupTestClustersService(t *testing.T, opts ...testServiceOption) (*Cluster
 	require.NoError(t, apiv1.AddToScheme(scheme))
 	require.NoError(t, v1alpha1.AddToScheme(scheme))
 	require.NoError(t, cpv1alpha1.AddToScheme(scheme))
+	require.NoError(t, replicav1alpha1.AddToScheme(scheme))
 
 	fakeClient := fake.NewClientBuilder().
 		WithScheme(scheme).
@@ -2270,6 +2337,7 @@ func setupTestClustersService(t *testing.T, opts ...testServiceOption) (*Cluster
 	svc := &ClustersService{
 		config: Config{
 			ClustersNamespace:           "xata-clusters",
+			BranchingReplicasNamespace:  "xata-branching-replicas",
 			XataNamespace:               "xata",
 			ClustersStorageRequest:      256,
 			ClustersStorageClass:        cfg.storageClass,
@@ -2640,6 +2708,40 @@ func parentBranch(opts ...parentBranchOption) *v1alpha1.Branch {
 }
 
 type parentBranchOption func(*v1alpha1.Branch)
+
+// branchingReplica returns a BranchingReplica that runs the given Postgres
+// image, in the branching replicas namespace of the test service and
+// annotated with a wakeup pool
+func branchingReplica(image string) *replicav1alpha1.BranchingReplica {
+	return &replicav1alpha1.BranchingReplica{
+		Name:      "test-replica",
+		Namespace: "xata-branching-replicas",
+		Annotations: map[string]string{
+			v1alpha1.WakeupPoolAnnotation: "test-replica-pool",
+		},
+		Spec: replicav1alpha1.BranchingReplicaSpec{
+			Postgres: replicav1alpha1.PostgresSpec{
+				Image: image,
+				Resources: corev1.ResourceRequirements{
+					Requests: corev1.ResourceList{
+						corev1.ResourceCPU:    resource.MustParse("250m"),
+						corev1.ResourceMemory: resource.MustParse("512Mi"),
+					},
+					Limits: corev1.ResourceList{
+						corev1.ResourceCPU:    resource.MustParse("1"),
+						corev1.ResourceMemory: resource.MustParse("512Mi"),
+					},
+				},
+				Parameters: map[string]string{
+					"max_connections": "500",
+				},
+			},
+			Storage: replicav1alpha1.StorageSpec{
+				Size: "20Gi",
+			},
+		},
+	}
+}
 
 func withStorageClass(storageClass string) parentBranchOption {
 	return func(b *v1alpha1.Branch) {
@@ -3145,6 +3247,13 @@ func updatePostgresParam(params []v1alpha1.PostgresParameter, name, value string
 		}
 	}
 	return append(params, v1alpha1.PostgresParameter{Name: name, Value: value})
+}
+
+// removePostgresParam returns params without the parameter of the given name
+func removePostgresParam(params []v1alpha1.PostgresParameter, name string) []v1alpha1.PostgresParameter {
+	return slices.DeleteFunc(params, func(p v1alpha1.PostgresParameter) bool {
+		return p.Name == name
+	})
 }
 
 func TestDescribePostgresClusterWakeupPool(t *testing.T) {

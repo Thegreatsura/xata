@@ -16,6 +16,7 @@ import (
 	"xata/internal/extensions"
 	"xata/services/branch-operator/api/v1alpha1"
 	"xata/services/branch-operator/pkg/shared"
+	replicav1alpha1 "xata/services/branching-replica-operator/api/v1alpha1"
 )
 
 const (
@@ -181,6 +182,7 @@ func TestCreatePostgresClusterSQLIdentityImage(t *testing.T) {
 		reqImage    string
 		parent      *v1alpha1.Branch
 		dataSource  string // "snapshot", "continuous-backup" or "continuous-backup-no-parent"
+		replica     *replicav1alpha1.BranchingReplica
 		wantImage   string
 		wantCode    codes.Code
 	}{
@@ -233,6 +235,12 @@ func TestCreatePostgresClusterSQLIdentityImage(t *testing.T) {
 			parent:      wlParent(withWakeupPool("test-pool")),
 			dataSource:  "snapshot",
 			wantImage:   testImageWL,
+		},
+		"white label branch from a replica keeps the replica image": {
+			cellProfile: v1alpha1.SQLIdentityWhiteLabel,
+			reqImage:    testImagePG18,
+			replica:     branchingReplica(testImageR),
+			wantImage:   testImageR,
 		},
 		"white label child in a legacy cell keeps the parent image": {
 			reqImage:   testImageR,
@@ -298,6 +306,12 @@ func TestCreatePostgresClusterSQLIdentityImage(t *testing.T) {
 					req.DataSource = &clustersv1.CreatePostgresClusterRequest_ContinuousBackup{
 						ContinuousBackup: &clustersv1.ContinuousBackup{ClusterId: tc.parent.Name},
 					}
+				}
+			}
+			if tc.replica != nil {
+				opts = append(opts, withExistingObjects(tc.replica))
+				req.DataSource = &clustersv1.CreatePostgresClusterRequest_BranchingReplica{
+					BranchingReplica: &clustersv1.BranchingReplica{ReplicaId: tc.replica.Name},
 				}
 			}
 			svc, k8sClient := setupTestClustersService(t, opts...)

@@ -9,6 +9,7 @@ import (
 	"xata/internal/pgbackrest"
 	"xata/services/branch-operator/api/v1alpha1"
 	"xata/services/branch-operator/pkg/shared"
+	replicav1alpha1 "xata/services/branching-replica-operator/api/v1alpha1"
 
 	corev1 "k8s.io/api/core/v1"
 	"k8s.io/apimachinery/pkg/api/resource"
@@ -28,6 +29,10 @@ const (
 	DefaultPgBackRestArchiveAsync  = true
 	DefaultPgBackRestPushQueueMax  = "2GiB"
 	DefaultPgBackRestGetQueueMax   = "2GiB"
+
+	// Values of the awaiting wakeup annotation
+	awaitingWakeupTrue  = "true"
+	awaitingWakeupFalse = "false"
 )
 
 // BranchBuilder builds Branch resources.
@@ -136,7 +141,7 @@ func (b *BranchBuilder) WithOverridesFromParent(parent *v1alpha1.Branch) *Branch
 			b.branch.Annotations = make(map[string]string)
 		}
 		b.branch.Annotations[v1alpha1.WakeupPoolAnnotation] = parent.Annotations[v1alpha1.WakeupPoolAnnotation]
-		b.branch.Annotations[v1alpha1.AwaitingWakeupAnnotation] = "true"
+		b.branch.Annotations[v1alpha1.AwaitingWakeupAnnotation] = awaitingWakeupTrue
 		b.branch.Spec.Restore.Type = v1alpha1.RestoreTypeXVolClone
 		b.branch.Spec.ClusterSpec.Name = nil
 	}
@@ -149,6 +154,44 @@ func (b *BranchBuilder) WithOverridesFromParent(parent *v1alpha1.Branch) *Branch
 	if parent.Spec.BackupSpec == nil {
 		b.branch.Spec.BackupSpec = nil
 	}
+
+	return b
+}
+
+// WithOverridesFromBranchingReplica configures the BranchBuilder with
+// overrides from the BranchingReplica that the Branch is created from. The
+// replica must have the wakeup pool annotation.
+func (b *BranchBuilder) WithOverridesFromBranchingReplica(replica *replicav1alpha1.BranchingReplica) *BranchBuilder {
+	if replica == nil {
+		return b
+	}
+
+	clusterSpec := &b.branch.Spec.ClusterSpec
+
+	// Override Branch spec fields with values from the BranchingReplica
+	clusterSpec.Storage.Size = replica.Spec.Storage.Size
+	clusterSpec.Storage.StorageClass = replica.Spec.Storage.StorageClass
+	clusterSpec.Image = replica.Spec.Postgres.Image
+	clusterSpec.Resources = replica.Spec.Postgres.Resources
+	if clusterSpec.Postgres == nil {
+		clusterSpec.Postgres = &v1alpha1.PostgresConfiguration{}
+	}
+	clusterSpec.Postgres.Parameters = postgresParametersFromMap(replica.Spec.Postgres.Parameters)
+
+	// Adopt the Branch into the replica's wakeup pool:
+	// * Annotate the Branch with the replica's wakeup pool annotation
+	// * Annotate the Branch with an "awaiting wakeup" annotation
+	// * Clear the cluster name from the Branch, so that the cluster comes from
+	//   the pool when the WakeupRequest is served
+	if b.branch.Annotations == nil {
+		b.branch.Annotations = make(map[string]string)
+	}
+	b.branch.Annotations[v1alpha1.WakeupPoolAnnotation] = replica.Annotations[v1alpha1.WakeupPoolAnnotation]
+	b.branch.Annotations[v1alpha1.AwaitingWakeupAnnotation] = awaitingWakeupTrue
+	clusterSpec.Name = nil
+
+	// Branches created from a replica always start with one instance
+	clusterSpec.Instances = 1
 
 	return b
 }
@@ -180,7 +223,7 @@ func (b *BranchBuilder) WithUpdatesFrom(req *clustersv1.UpdatePostgresClusterReq
 			if b.branch.HasWakeupPoolAnnotation() {
 				b.branch.Spec.ClusterSpec.Hibernation = nil
 				b.branch.Spec.ClusterSpec.Name = nil
-				b.branch.Annotations[v1alpha1.AwaitingWakeupAnnotation] = "false"
+				b.branch.Annotations[v1alpha1.AwaitingWakeupAnnotation] = awaitingWakeupFalse
 			} else {
 				b.branch.Spec.ClusterSpec.Hibernation = ptr.To(v1alpha1.HibernationModeEnabled)
 			}
@@ -189,7 +232,7 @@ func (b *BranchBuilder) WithUpdatesFrom(req *clustersv1.UpdatePostgresClusterReq
 		} else {
 			if b.branch.HasWakeupPoolAnnotation() {
 				b.branch.Spec.ClusterSpec.Hibernation = nil
-				b.branch.Annotations[v1alpha1.AwaitingWakeupAnnotation] = "true"
+				b.branch.Annotations[v1alpha1.AwaitingWakeupAnnotation] = awaitingWakeupTrue
 			} else {
 				b.branch.Spec.ClusterSpec.Hibernation = ptr.To(v1alpha1.HibernationModeDisabled)
 			}
@@ -608,6 +651,11 @@ func restoreSpec(req *clustersv1.CreatePostgresClusterRequest) *v1alpha1.Restore
 		return &v1alpha1.RestoreSpec{
 			Type: v1alpha1.RestoreTypeBaseBackup,
 			Name: ds.BaseBackup.GetBackupId(),
+		}
+	case *clustersv1.CreatePostgresClusterRequest_BranchingReplica:
+		return &v1alpha1.RestoreSpec{
+			Type: v1alpha1.RestoreTypeBranchingReplicaXVolClone,
+			Name: ds.BranchingReplica.GetReplicaId(),
 		}
 	default:
 		return nil

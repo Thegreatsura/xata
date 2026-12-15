@@ -63,6 +63,7 @@ message CreatePostgresClusterRequest {
     ClusterSnapshot cluster_snapshot = 7;
     ContinuousBackup continuous_backup = 8;
     BaseBackup base_backup = 9;
+    BranchingReplica branching_replica = 13;
   }
   // use_pool: root branches always try to adopt a cluster from a matching pool
   reserved 10;
@@ -270,6 +271,12 @@ message ContinuousBackup {
 message BaseBackup {
   // the ID of the Backup CR used for restoring
   string backup_id = 1;
+}
+
+// used for creating a branch from a branching replica
+message BranchingReplica {
+  // the name of the BranchingReplica CR whose volume is cloned
+  string replica_id = 1;
 }
 
 // SetBranchIPFilteringRequest is the request object for SetBranchIPFiltering

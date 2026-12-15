@@ -257,10 +257,25 @@ func (c *ClustersService) CreatePostgresCluster(ctx context.Context, req *cluste
 		}
 	}
 
+	// Retrieve the BranchingReplica that the Branch is created from, if any
+	var replica *replicav1alpha1.BranchingReplica
+	if breq, ok := req.GetDataSource().(*clustersv1.CreatePostgresClusterRequest_BranchingReplica); ok {
+		// The replica supplies the configuration that a parent Branch would
+		if req.GetParentId() != "" {
+			return nil, status.Errorf(codes.InvalidArgument, "parent_id cannot be set with a branching_replica data source")
+		}
+
+		replica, err = c.getBranchingReplica(ctx, breq.BranchingReplica.GetReplicaId())
+		if err != nil {
+			return nil, k8sErrorToGRPCError(err)
+		}
+	}
+
 	// Build the Branch Custom Resource to be created
 	branchBuilder := NewBranchBuilder().
 		FromCreateClusterRequest(req).
 		WithOverridesFromParent(parent).
+		WithOverridesFromBranchingReplica(replica).
 		WithDefaultStorageSize(c.config.ClustersStorageRequest).
 		WithDefaultStorageClass(c.config.ClustersStorageClass).
 		WithStorageQoSClass(c.config.UseStorageQoSClasses, req.GetConfiguration().GetStorageQosClass()).
@@ -272,7 +287,7 @@ func (c *ClustersService) CreatePostgresCluster(ctx context.Context, req *cluste
 		WithPgBackRestRestoreCipher(restoreSource).
 		WithPgBackRestRestoreSource(restoreSource).
 		WithSQLIdentity(branchv1alpha1.SQLIdentityProfile(c.config.SQLIdentityProfile), cmp.Or(parent, restoreSource))
-	if err := branchBuilder.WithSQLIdentityImage(c.config.SQLIdentityImages, parent, restoreSource); err != nil {
+	if err := branchBuilder.WithSQLIdentityImage(c.config.SQLIdentityImages, parent, restoreSource, replica); err != nil {
 		return nil, err
 	}
 	branchBuilder.
@@ -288,11 +303,12 @@ func (c *ClustersService) CreatePostgresCluster(ctx context.Context, req *cluste
 
 	// Look for a create pool matching the request. If one is found, a cluster
 	// from that pool is selected and used to instantiate the branch. Child
-	// branches do not use clusters from the create pool - their clusters are
-	// created via XVol cloning and then waking up a cluster using a
-	// WakeupRequest. A request with a data source restores into its own
-	// cluster, so it does not use the pool either. The pool must declare the
-	// SQL identity of the Branch.
+	// branches and branches created from a BranchingReplica do not use
+	// clusters from the create pool - their clusters are created via XVol
+	// cloning and then waking up a cluster using a WakeupRequest. A request
+	// with any other data source restores into its own cluster, so it does not
+	// use the pool either. The pool must declare the SQL identity of the
+	// Branch.
 	var poolCluster *apiv1.Cluster
 	if parent == nil && req.GetDataSource() == nil {
 		if err := c.waitForClusterCache(ctx); err != nil {
@@ -901,6 +917,20 @@ func (c *ClustersService) getBranch(ctx context.Context, id string) (*branchv1al
 		return nil, err
 	}
 	return branch, nil
+}
+
+// getBranchingReplica retrieves the BranchingReplica CR with the given name
+// from the branching replicas namespace
+func (c *ClustersService) getBranchingReplica(ctx context.Context, name string) (*replicav1alpha1.BranchingReplica, error) {
+	replica := &replicav1alpha1.BranchingReplica{}
+	err := c.kubeClient.Get(ctx, types.NamespacedName{
+		Name:      name,
+		Namespace: c.config.BranchingReplicasNamespace,
+	}, replica)
+	if err != nil {
+		return nil, err
+	}
+	return replica, nil
 }
 
 // getCluster retrieves the Cluster CR for the given cluster ID.

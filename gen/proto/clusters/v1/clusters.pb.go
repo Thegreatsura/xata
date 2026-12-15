@@ -103,6 +103,7 @@ type CreatePostgresClusterRequest struct {
 	//	*CreatePostgresClusterRequest_ClusterSnapshot
 	//	*CreatePostgresClusterRequest_ContinuousBackup
 	//	*CreatePostgresClusterRequest_BaseBackup
+	//	*CreatePostgresClusterRequest_BranchingReplica
 	DataSource isCreatePostgresClusterRequest_DataSource `protobuf_oneof:"data_source"`
 	// identifies retries of the same internal create operation
 	IdempotencyKey string `protobuf:"bytes,12,opt,name=idempotency_key,json=idempotencyKey,proto3" json:"idempotency_key,omitempty"`
@@ -216,6 +217,15 @@ func (x *CreatePostgresClusterRequest) GetBaseBackup() *BaseBackup {
 	return nil
 }
 
+func (x *CreatePostgresClusterRequest) GetBranchingReplica() *BranchingReplica {
+	if x != nil {
+		if x, ok := x.DataSource.(*CreatePostgresClusterRequest_BranchingReplica); ok {
+			return x.BranchingReplica
+		}
+	}
+	return nil
+}
+
 func (x *CreatePostgresClusterRequest) GetIdempotencyKey() string {
 	if x != nil {
 		return x.IdempotencyKey
@@ -239,11 +249,17 @@ type CreatePostgresClusterRequest_BaseBackup struct {
 	BaseBackup *BaseBackup `protobuf:"bytes,9,opt,name=base_backup,json=baseBackup,proto3,oneof"`
 }
 
+type CreatePostgresClusterRequest_BranchingReplica struct {
+	BranchingReplica *BranchingReplica `protobuf:"bytes,13,opt,name=branching_replica,json=branchingReplica,proto3,oneof"`
+}
+
 func (*CreatePostgresClusterRequest_ClusterSnapshot) isCreatePostgresClusterRequest_DataSource() {}
 
 func (*CreatePostgresClusterRequest_ContinuousBackup) isCreatePostgresClusterRequest_DataSource() {}
 
 func (*CreatePostgresClusterRequest_BaseBackup) isCreatePostgresClusterRequest_DataSource() {}
+
+func (*CreatePostgresClusterRequest_BranchingReplica) isCreatePostgresClusterRequest_DataSource() {}
 
 // CreatePostgresClusterResponse is the response object for CreatePostgresCluster
 type CreatePostgresClusterResponse struct {
@@ -1701,6 +1717,52 @@ func (x *BaseBackup) GetBackupId() string {
 	return ""
 }
 
+// used for creating a branch from a branching replica
+type BranchingReplica struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// the name of the BranchingReplica CR whose volume is cloned
+	ReplicaId     string `protobuf:"bytes,1,opt,name=replica_id,json=replicaId,proto3" json:"replica_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *BranchingReplica) Reset() {
+	*x = BranchingReplica{}
+	mi := &file_clusters_v1_clusters_proto_msgTypes[24]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *BranchingReplica) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*BranchingReplica) ProtoMessage() {}
+
+func (x *BranchingReplica) ProtoReflect() protoreflect.Message {
+	mi := &file_clusters_v1_clusters_proto_msgTypes[24]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use BranchingReplica.ProtoReflect.Descriptor instead.
+func (*BranchingReplica) Descriptor() ([]byte, []int) {
+	return file_clusters_v1_clusters_proto_rawDescGZIP(), []int{24}
+}
+
+func (x *BranchingReplica) GetReplicaId() string {
+	if x != nil {
+		return x.ReplicaId
+	}
+	return ""
+}
+
 // SetBranchIPFilteringRequest is the request object for SetBranchIPFiltering
 type SetBranchIPFilteringRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -1714,7 +1776,7 @@ type SetBranchIPFilteringRequest struct {
 
 func (x *SetBranchIPFilteringRequest) Reset() {
 	*x = SetBranchIPFilteringRequest{}
-	mi := &file_clusters_v1_clusters_proto_msgTypes[24]
+	mi := &file_clusters_v1_clusters_proto_msgTypes[25]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1726,7 +1788,7 @@ func (x *SetBranchIPFilteringRequest) String() string {
 func (*SetBranchIPFilteringRequest) ProtoMessage() {}
 
 func (x *SetBranchIPFilteringRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_clusters_v1_clusters_proto_msgTypes[24]
+	mi := &file_clusters_v1_clusters_proto_msgTypes[25]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1739,7 +1801,7 @@ func (x *SetBranchIPFilteringRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetBranchIPFilteringRequest.ProtoReflect.Descriptor instead.
 func (*SetBranchIPFilteringRequest) Descriptor() ([]byte, []int) {
-	return file_clusters_v1_clusters_proto_rawDescGZIP(), []int{24}
+	return file_clusters_v1_clusters_proto_rawDescGZIP(), []int{25}
 }
 
 func (x *SetBranchIPFilteringRequest) GetBranchId() string {
@@ -1765,7 +1827,7 @@ type SetBranchIPFilteringResponse struct {
 
 func (x *SetBranchIPFilteringResponse) Reset() {
 	*x = SetBranchIPFilteringResponse{}
-	mi := &file_clusters_v1_clusters_proto_msgTypes[25]
+	mi := &file_clusters_v1_clusters_proto_msgTypes[26]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1777,7 +1839,7 @@ func (x *SetBranchIPFilteringResponse) String() string {
 func (*SetBranchIPFilteringResponse) ProtoMessage() {}
 
 func (x *SetBranchIPFilteringResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_clusters_v1_clusters_proto_msgTypes[25]
+	mi := &file_clusters_v1_clusters_proto_msgTypes[26]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1790,7 +1852,7 @@ func (x *SetBranchIPFilteringResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetBranchIPFilteringResponse.ProtoReflect.Descriptor instead.
 func (*SetBranchIPFilteringResponse) Descriptor() ([]byte, []int) {
-	return file_clusters_v1_clusters_proto_rawDescGZIP(), []int{25}
+	return file_clusters_v1_clusters_proto_rawDescGZIP(), []int{26}
 }
 
 // SetBranchesIPFilteringRequest is the request object for SetBranchesIPFiltering
@@ -1806,7 +1868,7 @@ type SetBranchesIPFilteringRequest struct {
 
 func (x *SetBranchesIPFilteringRequest) Reset() {
 	*x = SetBranchesIPFilteringRequest{}
-	mi := &file_clusters_v1_clusters_proto_msgTypes[26]
+	mi := &file_clusters_v1_clusters_proto_msgTypes[27]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1818,7 +1880,7 @@ func (x *SetBranchesIPFilteringRequest) String() string {
 func (*SetBranchesIPFilteringRequest) ProtoMessage() {}
 
 func (x *SetBranchesIPFilteringRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_clusters_v1_clusters_proto_msgTypes[26]
+	mi := &file_clusters_v1_clusters_proto_msgTypes[27]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1831,7 +1893,7 @@ func (x *SetBranchesIPFilteringRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetBranchesIPFilteringRequest.ProtoReflect.Descriptor instead.
 func (*SetBranchesIPFilteringRequest) Descriptor() ([]byte, []int) {
-	return file_clusters_v1_clusters_proto_rawDescGZIP(), []int{26}
+	return file_clusters_v1_clusters_proto_rawDescGZIP(), []int{27}
 }
 
 func (x *SetBranchesIPFilteringRequest) GetBranchIds() []string {
@@ -1857,7 +1919,7 @@ type SetBranchesIPFilteringResponse struct {
 
 func (x *SetBranchesIPFilteringResponse) Reset() {
 	*x = SetBranchesIPFilteringResponse{}
-	mi := &file_clusters_v1_clusters_proto_msgTypes[27]
+	mi := &file_clusters_v1_clusters_proto_msgTypes[28]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1869,7 +1931,7 @@ func (x *SetBranchesIPFilteringResponse) String() string {
 func (*SetBranchesIPFilteringResponse) ProtoMessage() {}
 
 func (x *SetBranchesIPFilteringResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_clusters_v1_clusters_proto_msgTypes[27]
+	mi := &file_clusters_v1_clusters_proto_msgTypes[28]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1882,7 +1944,7 @@ func (x *SetBranchesIPFilteringResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetBranchesIPFilteringResponse.ProtoReflect.Descriptor instead.
 func (*SetBranchesIPFilteringResponse) Descriptor() ([]byte, []int) {
-	return file_clusters_v1_clusters_proto_rawDescGZIP(), []int{27}
+	return file_clusters_v1_clusters_proto_rawDescGZIP(), []int{28}
 }
 
 // GetBranchIPFilteringRequest is the request object for GetBranchIPFiltering
@@ -1896,7 +1958,7 @@ type GetBranchIPFilteringRequest struct {
 
 func (x *GetBranchIPFilteringRequest) Reset() {
 	*x = GetBranchIPFilteringRequest{}
-	mi := &file_clusters_v1_clusters_proto_msgTypes[28]
+	mi := &file_clusters_v1_clusters_proto_msgTypes[29]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1908,7 +1970,7 @@ func (x *GetBranchIPFilteringRequest) String() string {
 func (*GetBranchIPFilteringRequest) ProtoMessage() {}
 
 func (x *GetBranchIPFilteringRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_clusters_v1_clusters_proto_msgTypes[28]
+	mi := &file_clusters_v1_clusters_proto_msgTypes[29]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1921,7 +1983,7 @@ func (x *GetBranchIPFilteringRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetBranchIPFilteringRequest.ProtoReflect.Descriptor instead.
 func (*GetBranchIPFilteringRequest) Descriptor() ([]byte, []int) {
-	return file_clusters_v1_clusters_proto_rawDescGZIP(), []int{28}
+	return file_clusters_v1_clusters_proto_rawDescGZIP(), []int{29}
 }
 
 func (x *GetBranchIPFilteringRequest) GetBranchId() string {
@@ -1942,7 +2004,7 @@ type GetBranchIPFilteringResponse struct {
 
 func (x *GetBranchIPFilteringResponse) Reset() {
 	*x = GetBranchIPFilteringResponse{}
-	mi := &file_clusters_v1_clusters_proto_msgTypes[29]
+	mi := &file_clusters_v1_clusters_proto_msgTypes[30]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1954,7 +2016,7 @@ func (x *GetBranchIPFilteringResponse) String() string {
 func (*GetBranchIPFilteringResponse) ProtoMessage() {}
 
 func (x *GetBranchIPFilteringResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_clusters_v1_clusters_proto_msgTypes[29]
+	mi := &file_clusters_v1_clusters_proto_msgTypes[30]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1967,7 +2029,7 @@ func (x *GetBranchIPFilteringResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetBranchIPFilteringResponse.ProtoReflect.Descriptor instead.
 func (*GetBranchIPFilteringResponse) Descriptor() ([]byte, []int) {
-	return file_clusters_v1_clusters_proto_rawDescGZIP(), []int{29}
+	return file_clusters_v1_clusters_proto_rawDescGZIP(), []int{30}
 }
 
 func (x *GetBranchIPFilteringResponse) GetIpFiltering() *IPFilteringConfig {
@@ -1990,7 +2052,7 @@ type IPFilteringConfig struct {
 
 func (x *IPFilteringConfig) Reset() {
 	*x = IPFilteringConfig{}
-	mi := &file_clusters_v1_clusters_proto_msgTypes[30]
+	mi := &file_clusters_v1_clusters_proto_msgTypes[31]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2002,7 +2064,7 @@ func (x *IPFilteringConfig) String() string {
 func (*IPFilteringConfig) ProtoMessage() {}
 
 func (x *IPFilteringConfig) ProtoReflect() protoreflect.Message {
-	mi := &file_clusters_v1_clusters_proto_msgTypes[30]
+	mi := &file_clusters_v1_clusters_proto_msgTypes[31]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2015,7 +2077,7 @@ func (x *IPFilteringConfig) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use IPFilteringConfig.ProtoReflect.Descriptor instead.
 func (*IPFilteringConfig) Descriptor() ([]byte, []int) {
-	return file_clusters_v1_clusters_proto_rawDescGZIP(), []int{30}
+	return file_clusters_v1_clusters_proto_rawDescGZIP(), []int{31}
 }
 
 func (x *IPFilteringConfig) GetEnabled() bool {
@@ -2043,7 +2105,7 @@ type DeleteBranchIPFilteringRequest struct {
 
 func (x *DeleteBranchIPFilteringRequest) Reset() {
 	*x = DeleteBranchIPFilteringRequest{}
-	mi := &file_clusters_v1_clusters_proto_msgTypes[31]
+	mi := &file_clusters_v1_clusters_proto_msgTypes[32]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2055,7 +2117,7 @@ func (x *DeleteBranchIPFilteringRequest) String() string {
 func (*DeleteBranchIPFilteringRequest) ProtoMessage() {}
 
 func (x *DeleteBranchIPFilteringRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_clusters_v1_clusters_proto_msgTypes[31]
+	mi := &file_clusters_v1_clusters_proto_msgTypes[32]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2068,7 +2130,7 @@ func (x *DeleteBranchIPFilteringRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteBranchIPFilteringRequest.ProtoReflect.Descriptor instead.
 func (*DeleteBranchIPFilteringRequest) Descriptor() ([]byte, []int) {
-	return file_clusters_v1_clusters_proto_rawDescGZIP(), []int{31}
+	return file_clusters_v1_clusters_proto_rawDescGZIP(), []int{32}
 }
 
 func (x *DeleteBranchIPFilteringRequest) GetBranchId() string {
@@ -2087,7 +2149,7 @@ type DeleteBranchIPFilteringResponse struct {
 
 func (x *DeleteBranchIPFilteringResponse) Reset() {
 	*x = DeleteBranchIPFilteringResponse{}
-	mi := &file_clusters_v1_clusters_proto_msgTypes[32]
+	mi := &file_clusters_v1_clusters_proto_msgTypes[33]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2099,7 +2161,7 @@ func (x *DeleteBranchIPFilteringResponse) String() string {
 func (*DeleteBranchIPFilteringResponse) ProtoMessage() {}
 
 func (x *DeleteBranchIPFilteringResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_clusters_v1_clusters_proto_msgTypes[32]
+	mi := &file_clusters_v1_clusters_proto_msgTypes[33]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2112,7 +2174,7 @@ func (x *DeleteBranchIPFilteringResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteBranchIPFilteringResponse.ProtoReflect.Descriptor instead.
 func (*DeleteBranchIPFilteringResponse) Descriptor() ([]byte, []int) {
-	return file_clusters_v1_clusters_proto_rawDescGZIP(), []int{32}
+	return file_clusters_v1_clusters_proto_rawDescGZIP(), []int{33}
 }
 
 // GetBranchMetricsRequest is the request object for GetBranchMetrics.
@@ -2136,7 +2198,7 @@ type GetBranchMetricsRequest struct {
 
 func (x *GetBranchMetricsRequest) Reset() {
 	*x = GetBranchMetricsRequest{}
-	mi := &file_clusters_v1_clusters_proto_msgTypes[33]
+	mi := &file_clusters_v1_clusters_proto_msgTypes[34]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2148,7 +2210,7 @@ func (x *GetBranchMetricsRequest) String() string {
 func (*GetBranchMetricsRequest) ProtoMessage() {}
 
 func (x *GetBranchMetricsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_clusters_v1_clusters_proto_msgTypes[33]
+	mi := &file_clusters_v1_clusters_proto_msgTypes[34]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2161,7 +2223,7 @@ func (x *GetBranchMetricsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetBranchMetricsRequest.ProtoReflect.Descriptor instead.
 func (*GetBranchMetricsRequest) Descriptor() ([]byte, []int) {
-	return file_clusters_v1_clusters_proto_rawDescGZIP(), []int{33}
+	return file_clusters_v1_clusters_proto_rawDescGZIP(), []int{34}
 }
 
 func (x *GetBranchMetricsRequest) GetBranchId() string {
@@ -2219,7 +2281,7 @@ type GetBranchMetricsResponse struct {
 
 func (x *GetBranchMetricsResponse) Reset() {
 	*x = GetBranchMetricsResponse{}
-	mi := &file_clusters_v1_clusters_proto_msgTypes[34]
+	mi := &file_clusters_v1_clusters_proto_msgTypes[35]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2231,7 +2293,7 @@ func (x *GetBranchMetricsResponse) String() string {
 func (*GetBranchMetricsResponse) ProtoMessage() {}
 
 func (x *GetBranchMetricsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_clusters_v1_clusters_proto_msgTypes[34]
+	mi := &file_clusters_v1_clusters_proto_msgTypes[35]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2244,7 +2306,7 @@ func (x *GetBranchMetricsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetBranchMetricsResponse.ProtoReflect.Descriptor instead.
 func (*GetBranchMetricsResponse) Descriptor() ([]byte, []int) {
-	return file_clusters_v1_clusters_proto_rawDescGZIP(), []int{34}
+	return file_clusters_v1_clusters_proto_rawDescGZIP(), []int{35}
 }
 
 func (x *GetBranchMetricsResponse) GetStart() *timestamppb.Timestamp {
@@ -2281,7 +2343,7 @@ type BranchMetricResult struct {
 
 func (x *BranchMetricResult) Reset() {
 	*x = BranchMetricResult{}
-	mi := &file_clusters_v1_clusters_proto_msgTypes[35]
+	mi := &file_clusters_v1_clusters_proto_msgTypes[36]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2293,7 +2355,7 @@ func (x *BranchMetricResult) String() string {
 func (*BranchMetricResult) ProtoMessage() {}
 
 func (x *BranchMetricResult) ProtoReflect() protoreflect.Message {
-	mi := &file_clusters_v1_clusters_proto_msgTypes[35]
+	mi := &file_clusters_v1_clusters_proto_msgTypes[36]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2306,7 +2368,7 @@ func (x *BranchMetricResult) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BranchMetricResult.ProtoReflect.Descriptor instead.
 func (*BranchMetricResult) Descriptor() ([]byte, []int) {
-	return file_clusters_v1_clusters_proto_rawDescGZIP(), []int{35}
+	return file_clusters_v1_clusters_proto_rawDescGZIP(), []int{36}
 }
 
 func (x *BranchMetricResult) GetMetric() string {
@@ -2342,7 +2404,7 @@ type MetricSeries struct {
 
 func (x *MetricSeries) Reset() {
 	*x = MetricSeries{}
-	mi := &file_clusters_v1_clusters_proto_msgTypes[36]
+	mi := &file_clusters_v1_clusters_proto_msgTypes[37]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2354,7 +2416,7 @@ func (x *MetricSeries) String() string {
 func (*MetricSeries) ProtoMessage() {}
 
 func (x *MetricSeries) ProtoReflect() protoreflect.Message {
-	mi := &file_clusters_v1_clusters_proto_msgTypes[36]
+	mi := &file_clusters_v1_clusters_proto_msgTypes[37]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2367,7 +2429,7 @@ func (x *MetricSeries) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MetricSeries.ProtoReflect.Descriptor instead.
 func (*MetricSeries) Descriptor() ([]byte, []int) {
-	return file_clusters_v1_clusters_proto_rawDescGZIP(), []int{36}
+	return file_clusters_v1_clusters_proto_rawDescGZIP(), []int{37}
 }
 
 func (x *MetricSeries) GetAggregation() string {
@@ -2402,7 +2464,7 @@ type MetricValue struct {
 
 func (x *MetricValue) Reset() {
 	*x = MetricValue{}
-	mi := &file_clusters_v1_clusters_proto_msgTypes[37]
+	mi := &file_clusters_v1_clusters_proto_msgTypes[38]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2414,7 +2476,7 @@ func (x *MetricValue) String() string {
 func (*MetricValue) ProtoMessage() {}
 
 func (x *MetricValue) ProtoReflect() protoreflect.Message {
-	mi := &file_clusters_v1_clusters_proto_msgTypes[37]
+	mi := &file_clusters_v1_clusters_proto_msgTypes[38]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2427,7 +2489,7 @@ func (x *MetricValue) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MetricValue.ProtoReflect.Descriptor instead.
 func (*MetricValue) Descriptor() ([]byte, []int) {
-	return file_clusters_v1_clusters_proto_rawDescGZIP(), []int{37}
+	return file_clusters_v1_clusters_proto_rawDescGZIP(), []int{38}
 }
 
 func (x *MetricValue) GetTimestamp() *timestamppb.Timestamp {
@@ -2465,7 +2527,7 @@ type GetBranchLogsRequest struct {
 
 func (x *GetBranchLogsRequest) Reset() {
 	*x = GetBranchLogsRequest{}
-	mi := &file_clusters_v1_clusters_proto_msgTypes[38]
+	mi := &file_clusters_v1_clusters_proto_msgTypes[39]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2477,7 +2539,7 @@ func (x *GetBranchLogsRequest) String() string {
 func (*GetBranchLogsRequest) ProtoMessage() {}
 
 func (x *GetBranchLogsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_clusters_v1_clusters_proto_msgTypes[38]
+	mi := &file_clusters_v1_clusters_proto_msgTypes[39]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2490,7 +2552,7 @@ func (x *GetBranchLogsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetBranchLogsRequest.ProtoReflect.Descriptor instead.
 func (*GetBranchLogsRequest) Descriptor() ([]byte, []int) {
-	return file_clusters_v1_clusters_proto_rawDescGZIP(), []int{38}
+	return file_clusters_v1_clusters_proto_rawDescGZIP(), []int{39}
 }
 
 func (x *GetBranchLogsRequest) GetBranchId() string {
@@ -2552,7 +2614,7 @@ type LogFilter struct {
 
 func (x *LogFilter) Reset() {
 	*x = LogFilter{}
-	mi := &file_clusters_v1_clusters_proto_msgTypes[39]
+	mi := &file_clusters_v1_clusters_proto_msgTypes[40]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2564,7 +2626,7 @@ func (x *LogFilter) String() string {
 func (*LogFilter) ProtoMessage() {}
 
 func (x *LogFilter) ProtoReflect() protoreflect.Message {
-	mi := &file_clusters_v1_clusters_proto_msgTypes[39]
+	mi := &file_clusters_v1_clusters_proto_msgTypes[40]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2577,7 +2639,7 @@ func (x *LogFilter) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use LogFilter.ProtoReflect.Descriptor instead.
 func (*LogFilter) Descriptor() ([]byte, []int) {
-	return file_clusters_v1_clusters_proto_rawDescGZIP(), []int{39}
+	return file_clusters_v1_clusters_proto_rawDescGZIP(), []int{40}
 }
 
 func (x *LogFilter) GetField() string {
@@ -2622,7 +2684,7 @@ type GetBranchLogsResponse struct {
 
 func (x *GetBranchLogsResponse) Reset() {
 	*x = GetBranchLogsResponse{}
-	mi := &file_clusters_v1_clusters_proto_msgTypes[40]
+	mi := &file_clusters_v1_clusters_proto_msgTypes[41]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2634,7 +2696,7 @@ func (x *GetBranchLogsResponse) String() string {
 func (*GetBranchLogsResponse) ProtoMessage() {}
 
 func (x *GetBranchLogsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_clusters_v1_clusters_proto_msgTypes[40]
+	mi := &file_clusters_v1_clusters_proto_msgTypes[41]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2647,7 +2709,7 @@ func (x *GetBranchLogsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetBranchLogsResponse.ProtoReflect.Descriptor instead.
 func (*GetBranchLogsResponse) Descriptor() ([]byte, []int) {
-	return file_clusters_v1_clusters_proto_rawDescGZIP(), []int{40}
+	return file_clusters_v1_clusters_proto_rawDescGZIP(), []int{41}
 }
 
 func (x *GetBranchLogsResponse) GetStart() *timestamppb.Timestamp {
@@ -2694,7 +2756,7 @@ type LogEntry struct {
 
 func (x *LogEntry) Reset() {
 	*x = LogEntry{}
-	mi := &file_clusters_v1_clusters_proto_msgTypes[41]
+	mi := &file_clusters_v1_clusters_proto_msgTypes[42]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2706,7 +2768,7 @@ func (x *LogEntry) String() string {
 func (*LogEntry) ProtoMessage() {}
 
 func (x *LogEntry) ProtoReflect() protoreflect.Message {
-	mi := &file_clusters_v1_clusters_proto_msgTypes[41]
+	mi := &file_clusters_v1_clusters_proto_msgTypes[42]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2719,7 +2781,7 @@ func (x *LogEntry) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use LogEntry.ProtoReflect.Descriptor instead.
 func (*LogEntry) Descriptor() ([]byte, []int) {
-	return file_clusters_v1_clusters_proto_rawDescGZIP(), []int{41}
+	return file_clusters_v1_clusters_proto_rawDescGZIP(), []int{42}
 }
 
 func (x *LogEntry) GetTimestamp() *timestamppb.Timestamp {
@@ -2761,7 +2823,7 @@ var File_clusters_v1_clusters_proto protoreflect.FileDescriptor
 
 const file_clusters_v1_clusters_proto_rawDesc = "" +
 	"\n" +
-	"\x1aclusters/v1/clusters.proto\x12\vclusters.v1\x1a\x1fgoogle/protobuf/timestamp.proto\"\xf5\x04\n" +
+	"\x1aclusters/v1/clusters.proto\x12\vclusters.v1\x1a\x1fgoogle/protobuf/timestamp.proto\"\xc3\x05\n" +
 	"\x1cCreatePostgresClusterRequest\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12G\n" +
 	"\rconfiguration\x18\x02 \x01(\v2!.clusters.v1.ClusterConfigurationR\rconfiguration\x12 \n" +
@@ -2773,7 +2835,8 @@ const file_clusters_v1_clusters_proto_rawDesc = "" +
 	"\x10cluster_snapshot\x18\a \x01(\v2\x1c.clusters.v1.ClusterSnapshotH\x00R\x0fclusterSnapshot\x12L\n" +
 	"\x11continuous_backup\x18\b \x01(\v2\x1d.clusters.v1.ContinuousBackupH\x00R\x10continuousBackup\x12:\n" +
 	"\vbase_backup\x18\t \x01(\v2\x17.clusters.v1.BaseBackupH\x00R\n" +
-	"baseBackup\x12'\n" +
+	"baseBackup\x12L\n" +
+	"\x11branching_replica\x18\r \x01(\v2\x1d.clusters.v1.BranchingReplicaH\x00R\x10branchingReplica\x12'\n" +
 	"\x0fidempotency_key\x18\f \x01(\tR\x0eidempotencyKeyB\r\n" +
 	"\vdata_sourceB\f\n" +
 	"\n" +
@@ -2916,7 +2979,10 @@ const file_clusters_v1_clusters_proto_rawDesc = "" +
 	"_timestamp\")\n" +
 	"\n" +
 	"BaseBackup\x12\x1b\n" +
-	"\tbackup_id\x18\x01 \x01(\tR\bbackupId\"}\n" +
+	"\tbackup_id\x18\x01 \x01(\tR\bbackupId\"1\n" +
+	"\x10BranchingReplica\x12\x1d\n" +
+	"\n" +
+	"replica_id\x18\x01 \x01(\tR\treplicaId\"}\n" +
 	"\x1bSetBranchIPFilteringRequest\x12\x1b\n" +
 	"\tbranch_id\x18\x01 \x01(\tR\bbranchId\x12A\n" +
 	"\fip_filtering\x18\x02 \x01(\v2\x1e.clusters.v1.IPFilteringConfigR\vipFiltering\"\x1e\n" +
@@ -3017,7 +3083,7 @@ func file_clusters_v1_clusters_proto_rawDescGZIP() []byte {
 }
 
 var file_clusters_v1_clusters_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
-var file_clusters_v1_clusters_proto_msgTypes = make([]protoimpl.MessageInfo, 45)
+var file_clusters_v1_clusters_proto_msgTypes = make([]protoimpl.MessageInfo, 46)
 var file_clusters_v1_clusters_proto_goTypes = []any{
 	(ClusterStatus_StatusType)(0),                    // 0: clusters.v1.ClusterStatus.StatusType
 	(*CreatePostgresClusterRequest)(nil),             // 1: clusters.v1.CreatePostgresClusterRequest
@@ -3044,28 +3110,29 @@ var file_clusters_v1_clusters_proto_goTypes = []any{
 	(*ClusterSnapshot)(nil),                          // 22: clusters.v1.ClusterSnapshot
 	(*ContinuousBackup)(nil),                         // 23: clusters.v1.ContinuousBackup
 	(*BaseBackup)(nil),                               // 24: clusters.v1.BaseBackup
-	(*SetBranchIPFilteringRequest)(nil),              // 25: clusters.v1.SetBranchIPFilteringRequest
-	(*SetBranchIPFilteringResponse)(nil),             // 26: clusters.v1.SetBranchIPFilteringResponse
-	(*SetBranchesIPFilteringRequest)(nil),            // 27: clusters.v1.SetBranchesIPFilteringRequest
-	(*SetBranchesIPFilteringResponse)(nil),           // 28: clusters.v1.SetBranchesIPFilteringResponse
-	(*GetBranchIPFilteringRequest)(nil),              // 29: clusters.v1.GetBranchIPFilteringRequest
-	(*GetBranchIPFilteringResponse)(nil),             // 30: clusters.v1.GetBranchIPFilteringResponse
-	(*IPFilteringConfig)(nil),                        // 31: clusters.v1.IPFilteringConfig
-	(*DeleteBranchIPFilteringRequest)(nil),           // 32: clusters.v1.DeleteBranchIPFilteringRequest
-	(*DeleteBranchIPFilteringResponse)(nil),          // 33: clusters.v1.DeleteBranchIPFilteringResponse
-	(*GetBranchMetricsRequest)(nil),                  // 34: clusters.v1.GetBranchMetricsRequest
-	(*GetBranchMetricsResponse)(nil),                 // 35: clusters.v1.GetBranchMetricsResponse
-	(*BranchMetricResult)(nil),                       // 36: clusters.v1.BranchMetricResult
-	(*MetricSeries)(nil),                             // 37: clusters.v1.MetricSeries
-	(*MetricValue)(nil),                              // 38: clusters.v1.MetricValue
-	(*GetBranchLogsRequest)(nil),                     // 39: clusters.v1.GetBranchLogsRequest
-	(*LogFilter)(nil),                                // 40: clusters.v1.LogFilter
-	(*GetBranchLogsResponse)(nil),                    // 41: clusters.v1.GetBranchLogsResponse
-	(*LogEntry)(nil),                                 // 42: clusters.v1.LogEntry
-	nil,                                              // 43: clusters.v1.ClusterConfiguration.PostgresConfigurationParametersEntry
-	nil,                                              // 44: clusters.v1.UpdateClusterConfiguration.PostgresConfigurationParametersEntry
-	nil,                                              // 45: clusters.v1.ClusterStatus.InstancesEntry
-	(*timestamppb.Timestamp)(nil),                    // 46: google.protobuf.Timestamp
+	(*BranchingReplica)(nil),                         // 25: clusters.v1.BranchingReplica
+	(*SetBranchIPFilteringRequest)(nil),              // 26: clusters.v1.SetBranchIPFilteringRequest
+	(*SetBranchIPFilteringResponse)(nil),             // 27: clusters.v1.SetBranchIPFilteringResponse
+	(*SetBranchesIPFilteringRequest)(nil),            // 28: clusters.v1.SetBranchesIPFilteringRequest
+	(*SetBranchesIPFilteringResponse)(nil),           // 29: clusters.v1.SetBranchesIPFilteringResponse
+	(*GetBranchIPFilteringRequest)(nil),              // 30: clusters.v1.GetBranchIPFilteringRequest
+	(*GetBranchIPFilteringResponse)(nil),             // 31: clusters.v1.GetBranchIPFilteringResponse
+	(*IPFilteringConfig)(nil),                        // 32: clusters.v1.IPFilteringConfig
+	(*DeleteBranchIPFilteringRequest)(nil),           // 33: clusters.v1.DeleteBranchIPFilteringRequest
+	(*DeleteBranchIPFilteringResponse)(nil),          // 34: clusters.v1.DeleteBranchIPFilteringResponse
+	(*GetBranchMetricsRequest)(nil),                  // 35: clusters.v1.GetBranchMetricsRequest
+	(*GetBranchMetricsResponse)(nil),                 // 36: clusters.v1.GetBranchMetricsResponse
+	(*BranchMetricResult)(nil),                       // 37: clusters.v1.BranchMetricResult
+	(*MetricSeries)(nil),                             // 38: clusters.v1.MetricSeries
+	(*MetricValue)(nil),                              // 39: clusters.v1.MetricValue
+	(*GetBranchLogsRequest)(nil),                     // 40: clusters.v1.GetBranchLogsRequest
+	(*LogFilter)(nil),                                // 41: clusters.v1.LogFilter
+	(*GetBranchLogsResponse)(nil),                    // 42: clusters.v1.GetBranchLogsResponse
+	(*LogEntry)(nil),                                 // 43: clusters.v1.LogEntry
+	nil,                                              // 44: clusters.v1.ClusterConfiguration.PostgresConfigurationParametersEntry
+	nil,                                              // 45: clusters.v1.UpdateClusterConfiguration.PostgresConfigurationParametersEntry
+	nil,                                              // 46: clusters.v1.ClusterStatus.InstancesEntry
+	(*timestamppb.Timestamp)(nil),                    // 47: google.protobuf.Timestamp
 }
 var file_clusters_v1_clusters_proto_depIdxs = []int32{
 	13, // 0: clusters.v1.CreatePostgresClusterRequest.configuration:type_name -> clusters.v1.ClusterConfiguration
@@ -3073,69 +3140,70 @@ var file_clusters_v1_clusters_proto_depIdxs = []int32{
 	22, // 2: clusters.v1.CreatePostgresClusterRequest.cluster_snapshot:type_name -> clusters.v1.ClusterSnapshot
 	23, // 3: clusters.v1.CreatePostgresClusterRequest.continuous_backup:type_name -> clusters.v1.ContinuousBackup
 	24, // 4: clusters.v1.CreatePostgresClusterRequest.base_backup:type_name -> clusters.v1.BaseBackup
-	13, // 5: clusters.v1.DescribePostgresClusterResponse.configuration:type_name -> clusters.v1.ClusterConfiguration
-	18, // 6: clusters.v1.DescribePostgresClusterResponse.status:type_name -> clusters.v1.ClusterStatus
-	19, // 7: clusters.v1.DescribePostgresClusterResponse.backup_configuration:type_name -> clusters.v1.BackupConfiguration
-	14, // 8: clusters.v1.UpdatePostgresClusterRequest.update_configuration:type_name -> clusters.v1.UpdateClusterConfiguration
-	15, // 9: clusters.v1.ClusterConfiguration.scale_to_zero:type_name -> clusters.v1.ScaleToZero
-	43, // 10: clusters.v1.ClusterConfiguration.postgres_configuration_parameters:type_name -> clusters.v1.ClusterConfiguration.PostgresConfigurationParametersEntry
-	15, // 11: clusters.v1.UpdateClusterConfiguration.scale_to_zero:type_name -> clusters.v1.ScaleToZero
-	44, // 12: clusters.v1.UpdateClusterConfiguration.postgres_configuration_parameters:type_name -> clusters.v1.UpdateClusterConfiguration.PostgresConfigurationParametersEntry
-	19, // 13: clusters.v1.UpdateClusterConfiguration.backup_configuration:type_name -> clusters.v1.BackupConfiguration
-	16, // 14: clusters.v1.ClusterStatus.phase:type_name -> clusters.v1.LifeCycle
-	45, // 15: clusters.v1.ClusterStatus.instances:type_name -> clusters.v1.ClusterStatus.InstancesEntry
-	0,  // 16: clusters.v1.ClusterStatus.status_type:type_name -> clusters.v1.ClusterStatus.StatusType
-	46, // 17: clusters.v1.ContinuousBackup.timestamp:type_name -> google.protobuf.Timestamp
-	31, // 18: clusters.v1.SetBranchIPFilteringRequest.ip_filtering:type_name -> clusters.v1.IPFilteringConfig
-	31, // 19: clusters.v1.SetBranchesIPFilteringRequest.ip_filtering:type_name -> clusters.v1.IPFilteringConfig
-	31, // 20: clusters.v1.GetBranchIPFilteringResponse.ip_filtering:type_name -> clusters.v1.IPFilteringConfig
-	46, // 21: clusters.v1.GetBranchMetricsRequest.start:type_name -> google.protobuf.Timestamp
-	46, // 22: clusters.v1.GetBranchMetricsRequest.end:type_name -> google.protobuf.Timestamp
-	46, // 23: clusters.v1.GetBranchMetricsResponse.start:type_name -> google.protobuf.Timestamp
-	46, // 24: clusters.v1.GetBranchMetricsResponse.end:type_name -> google.protobuf.Timestamp
-	36, // 25: clusters.v1.GetBranchMetricsResponse.results:type_name -> clusters.v1.BranchMetricResult
-	37, // 26: clusters.v1.BranchMetricResult.series:type_name -> clusters.v1.MetricSeries
-	38, // 27: clusters.v1.MetricSeries.values:type_name -> clusters.v1.MetricValue
-	46, // 28: clusters.v1.MetricValue.timestamp:type_name -> google.protobuf.Timestamp
-	46, // 29: clusters.v1.GetBranchLogsRequest.start:type_name -> google.protobuf.Timestamp
-	46, // 30: clusters.v1.GetBranchLogsRequest.end:type_name -> google.protobuf.Timestamp
-	40, // 31: clusters.v1.GetBranchLogsRequest.filters:type_name -> clusters.v1.LogFilter
-	46, // 32: clusters.v1.GetBranchLogsResponse.start:type_name -> google.protobuf.Timestamp
-	46, // 33: clusters.v1.GetBranchLogsResponse.end:type_name -> google.protobuf.Timestamp
-	42, // 34: clusters.v1.GetBranchLogsResponse.logs:type_name -> clusters.v1.LogEntry
-	46, // 35: clusters.v1.LogEntry.timestamp:type_name -> google.protobuf.Timestamp
-	17, // 36: clusters.v1.ClusterStatus.InstancesEntry.value:type_name -> clusters.v1.InstanceStatus
-	1,  // 37: clusters.v1.ClustersService.CreatePostgresCluster:input_type -> clusters.v1.CreatePostgresClusterRequest
-	5,  // 38: clusters.v1.ClustersService.DescribePostgresCluster:input_type -> clusters.v1.DescribePostgresClusterRequest
-	9,  // 39: clusters.v1.ClustersService.GetPostgresClusterCredentials:input_type -> clusters.v1.GetPostgresClusterCredentialsRequest
-	11, // 40: clusters.v1.ClustersService.RotatePostgresClusterCredentials:input_type -> clusters.v1.RotatePostgresClusterCredentialsRequest
-	7,  // 41: clusters.v1.ClustersService.UpdatePostgresCluster:input_type -> clusters.v1.UpdatePostgresClusterRequest
-	3,  // 42: clusters.v1.ClustersService.DeletePostgresCluster:input_type -> clusters.v1.DeletePostgresClusterRequest
-	20, // 43: clusters.v1.ClustersService.GetRecoveryWindow:input_type -> clusters.v1.GetRecoveryWindowRequest
-	25, // 44: clusters.v1.ClustersService.SetBranchIPFiltering:input_type -> clusters.v1.SetBranchIPFilteringRequest
-	27, // 45: clusters.v1.ClustersService.SetBranchesIPFiltering:input_type -> clusters.v1.SetBranchesIPFilteringRequest
-	29, // 46: clusters.v1.ClustersService.GetBranchIPFiltering:input_type -> clusters.v1.GetBranchIPFilteringRequest
-	32, // 47: clusters.v1.ClustersService.DeleteBranchIPFiltering:input_type -> clusters.v1.DeleteBranchIPFilteringRequest
-	34, // 48: clusters.v1.ClustersService.GetBranchMetrics:input_type -> clusters.v1.GetBranchMetricsRequest
-	39, // 49: clusters.v1.ClustersService.GetBranchLogs:input_type -> clusters.v1.GetBranchLogsRequest
-	2,  // 50: clusters.v1.ClustersService.CreatePostgresCluster:output_type -> clusters.v1.CreatePostgresClusterResponse
-	6,  // 51: clusters.v1.ClustersService.DescribePostgresCluster:output_type -> clusters.v1.DescribePostgresClusterResponse
-	10, // 52: clusters.v1.ClustersService.GetPostgresClusterCredentials:output_type -> clusters.v1.GetPostgresClusterCredentialsResponse
-	12, // 53: clusters.v1.ClustersService.RotatePostgresClusterCredentials:output_type -> clusters.v1.RotatePostgresClusterCredentialsResponse
-	8,  // 54: clusters.v1.ClustersService.UpdatePostgresCluster:output_type -> clusters.v1.UpdatePostgresClusterResponse
-	4,  // 55: clusters.v1.ClustersService.DeletePostgresCluster:output_type -> clusters.v1.DeletePostgresClusterResponse
-	21, // 56: clusters.v1.ClustersService.GetRecoveryWindow:output_type -> clusters.v1.GetRecoveryWindowResponse
-	26, // 57: clusters.v1.ClustersService.SetBranchIPFiltering:output_type -> clusters.v1.SetBranchIPFilteringResponse
-	28, // 58: clusters.v1.ClustersService.SetBranchesIPFiltering:output_type -> clusters.v1.SetBranchesIPFilteringResponse
-	30, // 59: clusters.v1.ClustersService.GetBranchIPFiltering:output_type -> clusters.v1.GetBranchIPFilteringResponse
-	33, // 60: clusters.v1.ClustersService.DeleteBranchIPFiltering:output_type -> clusters.v1.DeleteBranchIPFilteringResponse
-	35, // 61: clusters.v1.ClustersService.GetBranchMetrics:output_type -> clusters.v1.GetBranchMetricsResponse
-	41, // 62: clusters.v1.ClustersService.GetBranchLogs:output_type -> clusters.v1.GetBranchLogsResponse
-	50, // [50:63] is the sub-list for method output_type
-	37, // [37:50] is the sub-list for method input_type
-	37, // [37:37] is the sub-list for extension type_name
-	37, // [37:37] is the sub-list for extension extendee
-	0,  // [0:37] is the sub-list for field type_name
+	25, // 5: clusters.v1.CreatePostgresClusterRequest.branching_replica:type_name -> clusters.v1.BranchingReplica
+	13, // 6: clusters.v1.DescribePostgresClusterResponse.configuration:type_name -> clusters.v1.ClusterConfiguration
+	18, // 7: clusters.v1.DescribePostgresClusterResponse.status:type_name -> clusters.v1.ClusterStatus
+	19, // 8: clusters.v1.DescribePostgresClusterResponse.backup_configuration:type_name -> clusters.v1.BackupConfiguration
+	14, // 9: clusters.v1.UpdatePostgresClusterRequest.update_configuration:type_name -> clusters.v1.UpdateClusterConfiguration
+	15, // 10: clusters.v1.ClusterConfiguration.scale_to_zero:type_name -> clusters.v1.ScaleToZero
+	44, // 11: clusters.v1.ClusterConfiguration.postgres_configuration_parameters:type_name -> clusters.v1.ClusterConfiguration.PostgresConfigurationParametersEntry
+	15, // 12: clusters.v1.UpdateClusterConfiguration.scale_to_zero:type_name -> clusters.v1.ScaleToZero
+	45, // 13: clusters.v1.UpdateClusterConfiguration.postgres_configuration_parameters:type_name -> clusters.v1.UpdateClusterConfiguration.PostgresConfigurationParametersEntry
+	19, // 14: clusters.v1.UpdateClusterConfiguration.backup_configuration:type_name -> clusters.v1.BackupConfiguration
+	16, // 15: clusters.v1.ClusterStatus.phase:type_name -> clusters.v1.LifeCycle
+	46, // 16: clusters.v1.ClusterStatus.instances:type_name -> clusters.v1.ClusterStatus.InstancesEntry
+	0,  // 17: clusters.v1.ClusterStatus.status_type:type_name -> clusters.v1.ClusterStatus.StatusType
+	47, // 18: clusters.v1.ContinuousBackup.timestamp:type_name -> google.protobuf.Timestamp
+	32, // 19: clusters.v1.SetBranchIPFilteringRequest.ip_filtering:type_name -> clusters.v1.IPFilteringConfig
+	32, // 20: clusters.v1.SetBranchesIPFilteringRequest.ip_filtering:type_name -> clusters.v1.IPFilteringConfig
+	32, // 21: clusters.v1.GetBranchIPFilteringResponse.ip_filtering:type_name -> clusters.v1.IPFilteringConfig
+	47, // 22: clusters.v1.GetBranchMetricsRequest.start:type_name -> google.protobuf.Timestamp
+	47, // 23: clusters.v1.GetBranchMetricsRequest.end:type_name -> google.protobuf.Timestamp
+	47, // 24: clusters.v1.GetBranchMetricsResponse.start:type_name -> google.protobuf.Timestamp
+	47, // 25: clusters.v1.GetBranchMetricsResponse.end:type_name -> google.protobuf.Timestamp
+	37, // 26: clusters.v1.GetBranchMetricsResponse.results:type_name -> clusters.v1.BranchMetricResult
+	38, // 27: clusters.v1.BranchMetricResult.series:type_name -> clusters.v1.MetricSeries
+	39, // 28: clusters.v1.MetricSeries.values:type_name -> clusters.v1.MetricValue
+	47, // 29: clusters.v1.MetricValue.timestamp:type_name -> google.protobuf.Timestamp
+	47, // 30: clusters.v1.GetBranchLogsRequest.start:type_name -> google.protobuf.Timestamp
+	47, // 31: clusters.v1.GetBranchLogsRequest.end:type_name -> google.protobuf.Timestamp
+	41, // 32: clusters.v1.GetBranchLogsRequest.filters:type_name -> clusters.v1.LogFilter
+	47, // 33: clusters.v1.GetBranchLogsResponse.start:type_name -> google.protobuf.Timestamp
+	47, // 34: clusters.v1.GetBranchLogsResponse.end:type_name -> google.protobuf.Timestamp
+	43, // 35: clusters.v1.GetBranchLogsResponse.logs:type_name -> clusters.v1.LogEntry
+	47, // 36: clusters.v1.LogEntry.timestamp:type_name -> google.protobuf.Timestamp
+	17, // 37: clusters.v1.ClusterStatus.InstancesEntry.value:type_name -> clusters.v1.InstanceStatus
+	1,  // 38: clusters.v1.ClustersService.CreatePostgresCluster:input_type -> clusters.v1.CreatePostgresClusterRequest
+	5,  // 39: clusters.v1.ClustersService.DescribePostgresCluster:input_type -> clusters.v1.DescribePostgresClusterRequest
+	9,  // 40: clusters.v1.ClustersService.GetPostgresClusterCredentials:input_type -> clusters.v1.GetPostgresClusterCredentialsRequest
+	11, // 41: clusters.v1.ClustersService.RotatePostgresClusterCredentials:input_type -> clusters.v1.RotatePostgresClusterCredentialsRequest
+	7,  // 42: clusters.v1.ClustersService.UpdatePostgresCluster:input_type -> clusters.v1.UpdatePostgresClusterRequest
+	3,  // 43: clusters.v1.ClustersService.DeletePostgresCluster:input_type -> clusters.v1.DeletePostgresClusterRequest
+	20, // 44: clusters.v1.ClustersService.GetRecoveryWindow:input_type -> clusters.v1.GetRecoveryWindowRequest
+	26, // 45: clusters.v1.ClustersService.SetBranchIPFiltering:input_type -> clusters.v1.SetBranchIPFilteringRequest
+	28, // 46: clusters.v1.ClustersService.SetBranchesIPFiltering:input_type -> clusters.v1.SetBranchesIPFilteringRequest
+	30, // 47: clusters.v1.ClustersService.GetBranchIPFiltering:input_type -> clusters.v1.GetBranchIPFilteringRequest
+	33, // 48: clusters.v1.ClustersService.DeleteBranchIPFiltering:input_type -> clusters.v1.DeleteBranchIPFilteringRequest
+	35, // 49: clusters.v1.ClustersService.GetBranchMetrics:input_type -> clusters.v1.GetBranchMetricsRequest
+	40, // 50: clusters.v1.ClustersService.GetBranchLogs:input_type -> clusters.v1.GetBranchLogsRequest
+	2,  // 51: clusters.v1.ClustersService.CreatePostgresCluster:output_type -> clusters.v1.CreatePostgresClusterResponse
+	6,  // 52: clusters.v1.ClustersService.DescribePostgresCluster:output_type -> clusters.v1.DescribePostgresClusterResponse
+	10, // 53: clusters.v1.ClustersService.GetPostgresClusterCredentials:output_type -> clusters.v1.GetPostgresClusterCredentialsResponse
+	12, // 54: clusters.v1.ClustersService.RotatePostgresClusterCredentials:output_type -> clusters.v1.RotatePostgresClusterCredentialsResponse
+	8,  // 55: clusters.v1.ClustersService.UpdatePostgresCluster:output_type -> clusters.v1.UpdatePostgresClusterResponse
+	4,  // 56: clusters.v1.ClustersService.DeletePostgresCluster:output_type -> clusters.v1.DeletePostgresClusterResponse
+	21, // 57: clusters.v1.ClustersService.GetRecoveryWindow:output_type -> clusters.v1.GetRecoveryWindowResponse
+	27, // 58: clusters.v1.ClustersService.SetBranchIPFiltering:output_type -> clusters.v1.SetBranchIPFilteringResponse
+	29, // 59: clusters.v1.ClustersService.SetBranchesIPFiltering:output_type -> clusters.v1.SetBranchesIPFilteringResponse
+	31, // 60: clusters.v1.ClustersService.GetBranchIPFiltering:output_type -> clusters.v1.GetBranchIPFilteringResponse
+	34, // 61: clusters.v1.ClustersService.DeleteBranchIPFiltering:output_type -> clusters.v1.DeleteBranchIPFilteringResponse
+	36, // 62: clusters.v1.ClustersService.GetBranchMetrics:output_type -> clusters.v1.GetBranchMetricsResponse
+	42, // 63: clusters.v1.ClustersService.GetBranchLogs:output_type -> clusters.v1.GetBranchLogsResponse
+	51, // [51:64] is the sub-list for method output_type
+	38, // [38:51] is the sub-list for method input_type
+	38, // [38:38] is the sub-list for extension type_name
+	38, // [38:38] is the sub-list for extension extendee
+	0,  // [0:38] is the sub-list for field type_name
 }
 
 func init() { file_clusters_v1_clusters_proto_init() }
@@ -3147,20 +3215,21 @@ func file_clusters_v1_clusters_proto_init() {
 		(*CreatePostgresClusterRequest_ClusterSnapshot)(nil),
 		(*CreatePostgresClusterRequest_ContinuousBackup)(nil),
 		(*CreatePostgresClusterRequest_BaseBackup)(nil),
+		(*CreatePostgresClusterRequest_BranchingReplica)(nil),
 	}
 	file_clusters_v1_clusters_proto_msgTypes[5].OneofWrappers = []any{}
 	file_clusters_v1_clusters_proto_msgTypes[12].OneofWrappers = []any{}
 	file_clusters_v1_clusters_proto_msgTypes[13].OneofWrappers = []any{}
 	file_clusters_v1_clusters_proto_msgTypes[22].OneofWrappers = []any{}
-	file_clusters_v1_clusters_proto_msgTypes[40].OneofWrappers = []any{}
 	file_clusters_v1_clusters_proto_msgTypes[41].OneofWrappers = []any{}
+	file_clusters_v1_clusters_proto_msgTypes[42].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_clusters_v1_clusters_proto_rawDesc), len(file_clusters_v1_clusters_proto_rawDesc)),
 			NumEnums:      1,
-			NumMessages:   45,
+			NumMessages:   46,
 			NumExtensions: 0,
 			NumServices:   1,
 		},
