@@ -15,15 +15,17 @@ const (
 	ResourcesReadyReason = "ResourcesReady"
 
 	// Reason strings for the `Ready` False condition
-	ParentBranchNotFoundReason     = "ParentBranchNotFound"
-	ParentBranchHasNoXVolReason    = "ParentBranchHasNoXVol"
-	ParentClusterNotFoundReason    = "ParentClusterNotFound"
-	ParentBranchHasNoClusterReason = "ParentBranchHasNoCluster"
-	ParentClusterUnhealthyReason   = "ParentClusterUnhealthy"
-	ParentClusterPVCNotFoundReason = "ParentClusterPVCNotFound"
-	ReconciliationFailedReason     = "ReconciliationFailed"
-	XVolNotFoundReason             = "XVolNotFound"
-	PgBackRestCipherLostReason     = "PgBackRestCipherLost"
+	ParentBranchNotFoundReason      = "ParentBranchNotFound"
+	ParentBranchHasNoXVolReason     = "ParentBranchHasNoXVol"
+	ParentClusterNotFoundReason     = "ParentClusterNotFound"
+	ParentBranchHasNoClusterReason  = "ParentBranchHasNoCluster"
+	ParentClusterUnhealthyReason    = "ParentClusterUnhealthy"
+	ParentClusterPVCNotFoundReason  = "ParentClusterPVCNotFound"
+	ReconciliationFailedReason      = "ReconciliationFailed"
+	XVolNotFoundReason              = "XVolNotFound"
+	PgBackRestCipherLostReason      = "PgBackRestCipherLost"
+	BranchingReplicaNotFoundReason  = "BranchingReplicaNotFound"
+	BranchingReplicaHasNoXVolReason = "BranchingReplicaHasNoXVol"
 	// AwaitingRestoreSourceAccessReason keeps the Cluster from being applied
 	// until the restore can read its source.
 	AwaitingRestoreSourceAccessReason = "AwaitingRestoreSourceAccess"
@@ -52,6 +54,8 @@ var BranchConditionMessages = map[string]string{
 	ParentBranchHasNoClusterReason:       "The parent branch has no cluster",
 	ParentClusterUnhealthyReason:         "The parent cluster for the branch is not healthy",
 	ParentClusterPVCNotFoundReason:       "The PVC for the parent cluster was not found",
+	BranchingReplicaNotFoundReason:       "The branching replica was not found",
+	BranchingReplicaHasNoXVolReason:      "The branching replica has no XVol",
 	AwaitingReconciliationReason:         "The branch is awaiting reconciliation",
 	ReconciliationPausedReason:           "Reconciliation has been paused",
 	ReconciliationFailedReason:           "An error occurred during reconciliation",

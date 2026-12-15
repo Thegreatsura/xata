@@ -140,6 +140,18 @@ func (r *RestoreSpec) IsXVolCloneType() bool {
 			r.Type == RestoreTypeBranchingReplicaXVolClone)
 }
 
+// IsBranchXVolCloneType returns true if the restore clones the XVol of a
+// Branch
+func (r *RestoreSpec) IsBranchXVolCloneType() bool {
+	return r != nil && r.Type == RestoreTypeXVolClone
+}
+
+// IsBranchingReplicaXVolCloneType returns true if the restore clones the XVol
+// of a BranchingReplica
+func (r *RestoreSpec) IsBranchingReplicaXVolCloneType() bool {
+	return r != nil && r.Type == RestoreTypeBranchingReplicaXVolClone
+}
+
 func (r *RestoreSpec) IsVolumeSnapshotType() bool {
 	return r != nil && r.Type == RestoreTypeVolumeSnapshot
 }

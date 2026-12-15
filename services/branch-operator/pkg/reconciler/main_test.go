@@ -10,6 +10,7 @@ import (
 	"xata/internal/pgbackrest"
 	"xata/services/branch-operator/api/v1alpha1"
 	"xata/services/branch-operator/pkg/reconciler"
+	replicav1alpha1 "xata/services/branching-replica-operator/api/v1alpha1"
 
 	snapshotv1 "github.com/kubernetes-csi/external-snapshotter/client/v6/apis/volumesnapshot/v1"
 	"github.com/stretchr/testify/require"
@@ -27,7 +28,9 @@ const (
 	CRDDirectoryPath         = "../../../../charts/branch-operator/crds/"
 	ThirdPartyCRDsPath       = "./testutils/crds/"
 	SharedThirdPartyCRDsPath = "../../testutils/crds/"
+	BranchingReplicaCRDsPath = "../../../../charts/branching-replica-operator/crds/"
 	XataClustersNamespace    = "xata-clusters"
+	XataReplicasNamespace    = "xata-branching-replicas"
 
 	testRestoreRoleARN = "arn:aws:iam::123456789012:role/test-cnpg-backups-restore"
 )
@@ -48,7 +51,7 @@ var (
 func TestMain(m *testing.M) {
 	env := envtestutil.Setup(
 		envtestutil.Options{
-			CRDDirectoryPaths: []string{CRDDirectoryPath, ThirdPartyCRDsPath, SharedThirdPartyCRDsPath},
+			CRDDirectoryPaths: []string{CRDDirectoryPath, ThirdPartyCRDsPath, SharedThirdPartyCRDsPath, BranchingReplicaCRDsPath},
 			SchemeAdders: []func(*runtime.Scheme) error{
 				corev1.AddToScheme,
 				v1alpha1.AddToScheme,
@@ -56,8 +59,9 @@ func TestMain(m *testing.M) {
 				rbacv1.AddToScheme,
 				apiv1.AddToScheme,
 				snapshotv1.AddToScheme,
+				replicav1alpha1.AddToScheme,
 			},
-			Namespaces: []string{XataClustersNamespace},
+			Namespaces: []string{XataClustersNamespace, XataReplicasNamespace},
 			ReconcilerSetup: func(ctx context.Context, mgr ctrl.Manager) error {
 				r := &reconciler.BranchReconciler{
 					Client:            mgr.GetClient(),
@@ -72,6 +76,7 @@ func TestMain(m *testing.M) {
 					Tolerations:                  nil,
 					EnforceZone:                  false,
 					ImagePullSecrets:             nil,
+					BranchingReplicasNamespace:   XataReplicasNamespace,
 				}
 				return r.SetupWithManager(ctx, mgr)
 			},
