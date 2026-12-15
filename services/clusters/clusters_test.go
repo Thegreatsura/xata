@@ -3062,9 +3062,10 @@ func TestCreateWakeupRequestForNewBranch(t *testing.T) {
 	t.Parallel()
 
 	const (
-		parentName = "parent-branch"
-		childName  = "child-branch"
-		namespace  = "xata-clusters"
+		parentName  = "parent-branch"
+		replicaName = "branching-replica"
+		childName   = "child-branch"
+		namespace   = "xata-clusters"
 	)
 
 	newChild := func(restore *v1alpha1.RestoreSpec) *v1alpha1.Branch {
@@ -3077,16 +3078,8 @@ func TestCreateWakeupRequestForNewBranch(t *testing.T) {
 		}
 	}
 
-	newParent := func() *v1alpha1.Branch {
-		return &v1alpha1.Branch{
-			Name:      parentName,
-			Namespace: namespace,
-		}
-	}
-
 	tests := map[string]struct {
 		branch  *v1alpha1.Branch
-		parent  *v1alpha1.Branch
 		wantWUR bool
 	}{
 		"no-op when restore type is not XVolClone": {
@@ -3094,23 +3087,20 @@ func TestCreateWakeupRequestForNewBranch(t *testing.T) {
 				Type: v1alpha1.RestoreTypeVolumeSnapshot,
 				Name: parentName,
 			}),
-			parent:  newParent(),
 			wantWUR: false,
 		},
-		"no-op when XVolClone restore but parent is nil": {
+		"creates WakeupRequest with derived XVolName when XVolClone restore": {
 			branch: newChild(&v1alpha1.RestoreSpec{
 				Type: v1alpha1.RestoreTypeXVolClone,
 				Name: parentName,
 			}),
-			parent:  nil,
-			wantWUR: false,
+			wantWUR: true,
 		},
-		"creates WakeupRequest with derived XVolName when XVolClone restore and parent present": {
+		"creates WakeupRequest with derived XVolName when BranchingReplicaXVolClone restore": {
 			branch: newChild(&v1alpha1.RestoreSpec{
-				Type: v1alpha1.RestoreTypeXVolClone,
-				Name: parentName,
+				Type: v1alpha1.RestoreTypeBranchingReplicaXVolClone,
+				Name: replicaName,
 			}),
-			parent:  newParent(),
 			wantWUR: true,
 		},
 	}
@@ -3121,7 +3111,7 @@ func TestCreateWakeupRequestForNewBranch(t *testing.T) {
 
 			svc, k8sClient := setupTestClustersService(t, withExistingObjects(tt.branch))
 
-			err := svc.createWakeupRequestForNewBranch(ctx, tt.branch, tt.parent)
+			err := svc.createWakeupRequestForNewBranch(ctx, tt.branch)
 			require.NoError(t, err)
 
 			wur := &v1alpha1.WakeupRequest{}
@@ -3137,7 +3127,7 @@ func TestCreateWakeupRequestForNewBranch(t *testing.T) {
 
 			require.NoError(t, getErr)
 			require.Equal(t, childName, wur.Spec.BranchName)
-			require.Equal(t, v1alpha1.XVolCloneName(parentName, childName), wur.Spec.XVolName)
+			require.Equal(t, v1alpha1.XVolCloneName(tt.branch.Spec.Restore.Name, childName), wur.Spec.XVolName)
 			require.Equal(t, v1alpha1.PasswordSyncModeWait, wur.Spec.PasswordSync)
 			require.Len(t, wur.GetOwnerReferences(), 1)
 			ref := wur.GetOwnerReferences()[0]

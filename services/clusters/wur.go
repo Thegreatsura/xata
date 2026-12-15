@@ -47,22 +47,19 @@ func (c *ClustersService) createWakeupRequestFromUpdateClusterRequest(
 
 // createWakeupRequestForNewBranch creates a WakeupRequest for a newly created
 // branch if it requires one.
-func (c *ClustersService) createWakeupRequestForNewBranch(ctx context.Context, branch, parent *v1alpha1.Branch) error {
-	// If the branch does not use the xvol clone restore type, no WakeupRequest
-	// is needed
+func (c *ClustersService) createWakeupRequestForNewBranch(ctx context.Context, branch *v1alpha1.Branch) error {
+	// If the branch does not use either an XVolClone or a
+	// BranchingReplicaXVolClone restore, no WakeupRequest is needed
 	if !branch.Spec.Restore.IsXVolCloneType() {
 		return nil
 	}
 
-	// If the branch doesn't have a parent, it can't be using an XVol clone
-	if parent == nil {
-		return nil
-	}
-
-	// Ensure that a WakeupRequest exists for the branch
+	// Ensure that a WakeupRequest exists for the branch. The cloned XVol is
+	// named after the restore source, which is the parent Branch or a
+	// BranchingReplica.
 	return c.ensureWakeupRequest(ctx,
 		branch,
-		v1alpha1.XVolCloneName(parent.Name, branch.Name),
+		v1alpha1.XVolCloneName(branch.Spec.Restore.Name, branch.Name),
 		v1alpha1.PasswordSyncModeWait)
 }
 

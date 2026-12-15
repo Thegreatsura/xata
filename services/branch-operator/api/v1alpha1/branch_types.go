@@ -148,10 +148,11 @@ func (r *RestoreSpec) IsObjectStoreType() bool {
 	return r != nil && r.Type == RestoreTypeObjectStore
 }
 
-// XVolCloneName returns the name of the cloned XVol for the given parent and
-// child branch names.
-func XVolCloneName(parentBranchName, childBranchName string) string {
-	return parentBranchName + "-" + childBranchName
+// XVolCloneName returns the name of the cloned XVol for the Branch with the
+// given name. sourceName is the name of the parent Branch or the
+// BranchingReplica that the XVol is cloned from.
+func XVolCloneName(sourceName, branchName string) string {
+	return sourceName + "-" + branchName
 }
 
 // ClusterSpec defines the PostgreSQL cluster configuration
