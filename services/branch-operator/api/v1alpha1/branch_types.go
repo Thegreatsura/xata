@@ -132,8 +132,12 @@ const (
 	RestoreTypeBaseBackup RestoreType = "BaseBackup"
 )
 
+// IsXVolCloneType returns true if the restore clones an XVol, whether that of
+// a parent Branch or of a BranchingReplica
 func (r *RestoreSpec) IsXVolCloneType() bool {
-	return r != nil && r.Type == RestoreTypeXVolClone
+	return r != nil &&
+		(r.Type == RestoreTypeXVolClone ||
+			r.Type == RestoreTypeBranchingReplicaXVolClone)
 }
 
 func (r *RestoreSpec) IsVolumeSnapshotType() bool {

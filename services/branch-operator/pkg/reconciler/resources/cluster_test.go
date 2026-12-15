@@ -307,11 +307,24 @@ func TestClusterSpec(t *testing.T) {
 			}(),
 		},
 		{
-			name: "recovery - xvol clone sets NoOp bootstrap",
+			name: "recovery - branch xvol clone sets NoOp bootstrap",
 			cfgModifier: func(cfg *resources.ClusterConfig) {
 				cfg.RestoreSpec = &v1alpha1.RestoreSpec{
 					Type: v1alpha1.RestoreTypeXVolClone,
 					Name: "source-cluster",
+				}
+			},
+			expected: baseExpectedSpec().
+				WithPlugins(scaleToZeroPlugin()).
+				WithBootstrap(apiv1ac.BootstrapConfiguration().
+					WithNoop(apiv1.BootstrapNoop{})),
+		},
+		{
+			name: "recovery - branching replica xvol clone sets NoOp bootstrap",
+			cfgModifier: func(cfg *resources.ClusterConfig) {
+				cfg.RestoreSpec = &v1alpha1.RestoreSpec{
+					Type: v1alpha1.RestoreTypeBranchingReplicaXVolClone,
+					Name: "source-replica",
 				}
 			},
 			expected: baseExpectedSpec().

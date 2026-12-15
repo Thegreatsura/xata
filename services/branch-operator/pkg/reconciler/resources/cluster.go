@@ -175,19 +175,14 @@ func ClusterSpec(
 
 	// Build Bootstrap configuration based on restore type
 	var bootstrap *apiv1ac.BootstrapConfigurationApplyConfiguration
-	var restoreType v1alpha1.RestoreType
-	if cfg.RestoreSpec != nil {
-		restoreType = cfg.RestoreSpec.Type
-	}
-
-	switch restoreType {
-	case v1alpha1.RestoreTypeVolumeSnapshot:
+	switch {
+	case cfg.RestoreSpec.IsVolumeSnapshotType():
 		bootstrap = apiv1ac.BootstrapConfiguration().
 			WithRecovery(VolumeSnapshotBootstrapRecovery(branchName, cfg.RestoreSpec.Name, id))
-	case v1alpha1.RestoreTypeObjectStore:
+	case cfg.RestoreSpec.IsObjectStoreType():
 		bootstrap = apiv1ac.BootstrapConfiguration().
 			WithRecovery(ObjectStoreBootstrapRecovery(branchName, cfg.RestoreSpec, id))
-	case v1alpha1.RestoreTypeXVolClone:
+	case cfg.RestoreSpec.IsXVolCloneType():
 		bootstrap = apiv1ac.BootstrapConfiguration().
 			WithNoop(apiv1.BootstrapNoop{})
 	default:
