@@ -199,6 +199,39 @@ func TestGetTokenCachesAdminLogin(t *testing.T) {
 	assert.Equal(t, int32(3), userCount.Load())
 }
 
+func TestGetUserRepresentationEnabled(t *testing.T) {
+	tests := map[string]struct {
+		body string
+		want *bool
+	}{
+		"enabled":       {body: `{"id":"user-1","enabled":true}`, want: new(true)},
+		"disabled":      {body: `{"id":"user-1","enabled":false}`, want: new(false)},
+		"field missing": {body: `{"id":"user-1"}`, want: nil},
+	}
+
+	for name, tc := range tests {
+		t.Run(name, func(t *testing.T) {
+			srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, req *http.Request) {
+				switch {
+				case strings.HasSuffix(req.URL.Path, tokenEndpointSuffix):
+					// gocloak auto-unmarshals the token via resty, which requires a JSON content type.
+					w.Header().Set("Content-Type", "application/json")
+					_, _ = w.Write([]byte(`{"access_token":"test-token","expires_in":300,"token_type":"Bearer"}`))
+				case strings.Contains(req.URL.Path, "/admin/realms/"):
+					_, _ = w.Write([]byte(tc.body))
+				default:
+					w.WriteHeader(http.StatusNotFound)
+				}
+			}))
+			defer srv.Close()
+
+			got, err := newTestRestKC(srv.URL).GetUserRepresentation(context.Background(), "test-realm", "user-1")
+			require.NoError(t, err)
+			require.Equal(t, tc.want, got.Enabled)
+		})
+	}
+}
+
 func TestGetTokenDedupesConcurrentLogins(t *testing.T) {
 	var loginCount atomic.Int32
 

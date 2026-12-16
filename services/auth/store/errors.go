@@ -91,6 +91,18 @@ func (e ErrInvalidAPIKey) StatusCode() int {
 	return http.StatusUnauthorized
 }
 
+// ErrUserDisabled is returned when the user a credential belongs to is
+// disabled in Keycloak
+type ErrUserDisabled struct{}
+
+func (e ErrUserDisabled) Error() string {
+	return "user is disabled"
+}
+
+func (e ErrUserDisabled) StatusCode() int {
+	return http.StatusUnauthorized
+}
+
 // ErrInvalidJWTToken is returned when a JWT token is invalid
 type ErrInvalidJWTToken struct{}
 

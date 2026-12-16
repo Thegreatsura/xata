@@ -14,6 +14,7 @@ import (
 	"xata/services/auth/keycloak"
 	keycloakMocks "xata/services/auth/keycloak/mocks"
 	"xata/services/auth/orgs/orgsmock"
+	"xata/services/auth/store"
 	storeMocks "xata/services/auth/store/mocks"
 
 	"github.com/Nerzal/gocloak/v13"
@@ -180,6 +181,78 @@ func TestBuildUserClaims(t *testing.T) {
 			assert.Equal(t, userID, got.ID)
 			assert.Equal(t, userEmail, got.Email)
 			assert.Equal(t, tc.want, got.Organizations)
+		})
+	}
+}
+
+func TestValidateAccessUserAPIKeyUserEnabled(t *testing.T) {
+	const (
+		realm  = "test-realm"
+		userID = "user-123"
+		orgID  = "org-123"
+	)
+
+	tests := map[string]struct {
+		enabled   *bool
+		wantAllow bool
+		wantErr   error
+	}{
+		"enabled user is allowed": {
+			enabled:   new(true),
+			wantAllow: true,
+		},
+		"user without enabled field is allowed": {
+			enabled:   nil,
+			wantAllow: true,
+		},
+		"disabled user is rejected": {
+			enabled: new(false),
+			wantErr: &store.ErrUserDisabled{},
+		},
+	}
+
+	for name, tc := range tests {
+		t.Run(name, func(t *testing.T) {
+			apiKey, err := key.NewUserKey()
+			require.NoError(t, err)
+
+			mockKC := keycloakMocks.NewKeyCloak(t)
+			mockStore := storeMocks.NewAuthStore(t)
+			mockProjects := protomocks.NewProjectsServiceClient(t)
+			mockOrgs := orgsmock.NewOrganizations(t)
+
+			mockStore.EXPECT().ValidateAPIKey(mock.Anything, apiKey).Return(&store.APIKey{
+				ID:         "key-123",
+				TargetType: store.KeyTargetUser,
+				TargetID:   userID,
+				Scopes:     []string{"*"},
+				Projects:   []string{"*"},
+				Branches:   []string{"*"},
+			}, nil)
+			mockKC.EXPECT().GetUserRepresentation(mock.Anything, realm, userID).
+				Return(keycloak.User{ID: userID, Enabled: tc.enabled}, nil)
+			mockKC.EXPECT().ListOrganizations(mock.Anything, realm, userID).
+				Return([]keycloak.Organization{{
+					ID:     orgID,
+					Status: keycloak.OrganizationStatus{BillingStatus: keycloak.OrganizationBillingStatusOK},
+				}}, nil)
+
+			svc := NewAuthService(mockStore, gocloak.NewClient("http://localhost"), mockKC, mockProjects, mockOrgs, realm, "")
+			got, err := svc.ValidateAccess(context.Background(), &authv1.ValidateAccessRequest{
+				Token:          apiKey.String(),
+				Method:         http.MethodPost,
+				Path:           "/organizations/" + orgID + "/projects",
+				Scopes:         []string{"project:write"},
+				OrganizationId: orgID,
+			})
+
+			if tc.wantErr != nil {
+				require.ErrorIs(t, err, tc.wantErr)
+				require.Nil(t, got)
+				return
+			}
+			require.NoError(t, err)
+			require.Equal(t, tc.wantAllow, got.GetAllow())
 		})
 	}
 }

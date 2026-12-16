@@ -380,6 +380,10 @@ func (a *AuthService) buildUserClaims(ctx context.Context, userID string) (*toke
 	if user.ID == "" {
 		return nil, fmt.Errorf("user not found in Keycloak: %s", userID)
 	}
+	// A disabled user cannot log in, so their API keys must stop working too.
+	if user.Enabled != nil && !*user.Enabled {
+		return nil, &store.ErrUserDisabled{}
+	}
 
 	organizations := make(map[string]token.Organization, len(orgList))
 	for _, org := range orgList {
