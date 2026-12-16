@@ -10,12 +10,12 @@ import (
 	storage "google.golang.org/api/storage/v1"
 	corev1 "k8s.io/api/core/v1"
 	networkingv1 "k8s.io/api/networking/v1"
+	apierrors "k8s.io/apimachinery/pkg/api/errors"
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 	"k8s.io/apimachinery/pkg/runtime"
 	"k8s.io/apimachinery/pkg/runtime/schema"
 	"k8s.io/client-go/discovery"
 	clientgoscheme "k8s.io/client-go/kubernetes/scheme"
-	"k8s.io/client-go/rest"
 	ctrl "sigs.k8s.io/controller-runtime"
 	"sigs.k8s.io/controller-runtime/pkg/cache"
 	ctrlclient "sigs.k8s.io/controller-runtime/pkg/client"
@@ -143,15 +143,31 @@ func (s *BranchOperatorService) Init(ctx context.Context) error {
 			Namespaces: cacheNamespaces(s.config.ClustersNamespace),
 		},
 	}
-	if hasAPIResource(config, clusterPoolGVK) {
+	discoveryClient, err := discovery.NewDiscoveryClientForConfig(config)
+	if err != nil {
+		return fmt.Errorf("create discovery client: %w", err)
+	}
+	hasClusterPools, err := hasAPIResource(discoveryClient, clusterPoolGVK)
+	if err != nil {
+		return err
+	}
+	if hasClusterPools {
 		cacheByObject[&poolv1alpha1.ClusterPool{}] = cache.ByObject{
 			Namespaces: cacheNamespaces(s.config.ClustersNamespace),
 		}
 	}
-	if hasAPIResource(config, xvolGVK) {
+	hasXVols, err := hasAPIResource(discoveryClient, xvolGVK)
+	if err != nil {
+		return err
+	}
+	if hasXVols {
 		cacheByObject[newXVolObject()] = cache.ByObject{}
 	}
-	if hasAPIResource(config, branchingReplicaGVK) {
+	hasBranchingReplicas, err := hasAPIResource(discoveryClient, branchingReplicaGVK)
+	if err != nil {
+		return err
+	}
+	if hasBranchingReplicas {
 		cacheByObject[&replicav1alpha1.BranchingReplica{}] = cache.ByObject{
 			Namespaces: cacheNamespaces(s.config.BranchingReplicasNamespace),
 		}
@@ -253,21 +269,21 @@ func newXVolObject() *unstructured.Unstructured {
 	return xvol
 }
 
-func hasAPIResource(config *rest.Config, gvk schema.GroupVersionKind) bool {
-	client, err := discovery.NewDiscoveryClientForConfig(config)
-	if err != nil {
-		return false
-	}
+// hasAPIResource treats only a 404 as not served: a type wrongly left out of the namespaced cache hangs its reads.
+func hasAPIResource(client discovery.DiscoveryInterface, gvk schema.GroupVersionKind) (bool, error) {
 	resourceList, err := client.ServerResourcesForGroupVersion(gvk.GroupVersion().String())
+	if apierrors.IsNotFound(err) {
+		return false, nil
+	}
 	if err != nil {
-		return false
+		return false, fmt.Errorf("discover %s: %w", gvk.GroupVersion(), err)
 	}
 	for _, resource := range resourceList.APIResources {
 		if resource.Kind == gvk.Kind {
-			return true
+			return true, nil
 		}
 	}
-	return false
+	return false, nil
 }
 
 // Setup implements service.Service.
