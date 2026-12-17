@@ -21,7 +21,8 @@ func MandatoryPostgresParameters(image string, id shared.SQLIdentity) map[string
 		"lc_numeric":  "C.utf8",
 		"lc_time":     "C.utf8",
 
-		"pg_stat_statements.track_utility": "off",
+		"pg_stat_monitor.pgsm_track_utility": "off",
+		"pg_stat_statements.track_utility":   "off",
 
 		"recovery_init_sync_method": "syncfs",
 
