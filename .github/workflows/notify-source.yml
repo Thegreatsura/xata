@@ -1,9 +1,6 @@
 # This file lives in maki under oss/.github/workflows/ and is overlaid onto
 # xataio/xata/.github/workflows/notify-source.yml by the outbound sync. It
 # runs in xataio/xata and pings maki's "Sync from OSS" workflow.
-#
-# Requires the GIT_TOKEN secret to be set on xataio/xata (PAT with repo scope
-# on xataio/maki).
 name: Notify source
 
 on:
@@ -15,10 +12,20 @@ jobs:
     name: Dispatch to source
     runs-on: ubuntu-latest
     steps:
+      - name: Create GitHub App token for maki
+        id: maki-token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ vars.WORKFLOW_AUTH_CLIENT_ID }}
+          private-key: ${{ secrets.WORKFLOW_AUTH_PRIVATE_KEY }}
+          owner: xataio
+          repositories: maki
+          permission-contents: write
+
       - name: Trigger inbound sync in source repo
         run: |
           curl -sf -X POST \
-            -H "Authorization: token ${{ secrets.GIT_TOKEN }}" \
+            -H "Authorization: token ${{ steps.maki-token.outputs.token }}" \
             -H "Accept: application/vnd.github.v3+json" \
             "https://api.github.com/repos/xataio/maki/dispatches" \
             -d '{
