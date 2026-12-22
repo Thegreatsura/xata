@@ -1,5 +1,9 @@
 gateway:
   hostname: localhost
+  xForwardedForTrustedHops: 0
+  loadBalancer:
+    preserveClientIP: true
+    securityGroups: []
 
 envoyProxy:
   service:

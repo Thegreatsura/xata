@@ -61,6 +61,11 @@ func SetupRouter(o *o11y.O, with ...Option) *echo.Echo {
 	}
 
 	e := echo.New()
+	// Each server a request passes through adds the address it received the
+	// request from to the end of X-Forwarded-For. The client can put any value
+	// at the start of the header, so read it from the end, skipping the
+	// private addresses of our load balancer and pods.
+	e.IPExtractor = echo.ExtractIPFromXFFHeader()
 	e.Pre(middleware.RemoveTrailingSlash())
 
 	logger := o.Logger()

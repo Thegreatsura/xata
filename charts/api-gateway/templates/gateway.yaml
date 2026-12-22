@@ -16,6 +16,17 @@ metadata:
 spec:
   gatewayClassName: eg
   infrastructure:
+    # The Keycloak Gateway shares eg-custom-proxy-config but needs other load balancer
+    # settings, so they are set per Gateway. Annotations on the EnvoyProxy take
+    # precedence over these.
+    annotations:
+      service.beta.kubernetes.io/aws-load-balancer-target-group-attributes: preserve_client_ip.enabled={{ .Values.gateway.loadBalancer.preserveClientIP }}
+      {{- with .Values.gateway.loadBalancer.securityGroups }}
+      service.beta.kubernetes.io/aws-load-balancer-security-groups: {{ join "," . | quote }}
+      # With custom security groups the controller adds the rules that let the load
+      # balancer reach the pods only when this is set.
+      service.beta.kubernetes.io/aws-load-balancer-manage-backend-security-group-rules: "true"
+      {{- end }}
     parametersRef:
       group: gateway.envoyproxy.io
       kind: EnvoyProxy

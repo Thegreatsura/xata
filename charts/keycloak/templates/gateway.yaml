@@ -8,6 +8,8 @@ metadata:
 spec:
   gatewayClassName: eg
   infrastructure:
+    annotations:
+      service.beta.kubernetes.io/aws-load-balancer-target-group-attributes: preserve_client_ip.enabled=true
     parametersRef:
       group: gateway.envoyproxy.io
       kind: EnvoyProxy
